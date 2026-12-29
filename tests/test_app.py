@@ -28,7 +28,9 @@ def start(cfg=None):
 
 def stop():
     global app
-    if app: ctl("quit", ok=False); app.wait(5); app = None
+    if app:
+        ctl("quit", ok=False); rc = app.wait(5); app = None
+        assert rc == 0, f"the application exited with {rc}"
 
 
 def sinks(): return {s["name"]: s for s in json.loads(sh("pactl", "-f", "json", "list", "sinks"))}
@@ -146,7 +148,7 @@ def test_recover():
     start(); ctl("profile", "movies"); p = play(quiet(), name="music", extra=props("Music", "music"))
     wait_for(lambda: target("Music").startswith("pawdio."), 8, "processing"); time.sleep(.6)
     r = ctl("recover"); assert "directly on: test_surround51" in r.stdout, r.stdout
-    global app; app.wait(5); app = None
+    global app; assert app.wait(5) == 0; app = None
     wait_for(lambda: target("Music") == "test_surround51", what="plain audio")
     start(); time.sleep(1); assert target("Music") == "test_surround51" and not state()["processing"], "processing came back"
     assert any("before-recovery" in f for f in os.listdir(CFG)); p.kill()
@@ -154,8 +156,8 @@ def test_recover():
 
 def test_recover_hung_engine():
     start(); ctl("profile", "movies"); wait_for(lambda: state()["processing"], 8, "processing")
-    p = play(quiet(), name="music", extra=props("Music", "music")); pid = sh("pgrep", "-n", "-f", "build/pawdio-engine").split()[0]
-    os.kill(int(pid), 19)  # SIGSTOP: alive, but answers nothing
+    p = play(quiet(), name="music", extra=props("Music", "music")); pid = bus_pid("org.pawdio.Engine")
+    os.kill(pid, 19)  # SIGSTOP: alive, but answers nothing
     ctl("recover"); global app; app.wait(8); app = None
     wait_for(lambda: target("Music") == "test_surround51", what="plain audio after a hang"); p.kill()
 
@@ -173,7 +175,7 @@ def main():
         t = time.time()
         try:
             sh("pactl", "set-default-sink", "test_surround51"); sh("pactl", "set-sink-volume", "test_surround51", "70%")
-            sh("rm", "-rf", CFG); globals()[n](); print(f"PASS {n} ({time.time() - t:.1f}s)", flush=True)
+            sh("rm", "-rf", CFG); globals()[n](); stop(); print(f"PASS {n} ({time.time() - t:.1f}s)", flush=True)
         except Exception as e:
             failed += 1; print(f"FAIL {n}: {type(e).__name__}: {e}", flush=True)
             print("     log:", open(os.environ["PAWDIO_SANDBOX"] + "/app.log").read()[-500:])

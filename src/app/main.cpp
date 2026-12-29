@@ -120,5 +120,7 @@ int main(int argc, char **argv)
     shell.createTray();
     if (cli.isSet(center) || cli.isSet(page))
         shell.openCenter(cli.value(page));
+    // The session ended without a signal: do not linger as an orphan.
+    bus.connect(QString(), "/org/freedesktop/DBus/Local", "org.freedesktop.DBus.Local", "Disconnected", &app, SLOT(quit()));
     return app.exec();
 }

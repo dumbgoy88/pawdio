@@ -33,7 +33,7 @@ def start_engine(**env):
 def stop_engine():
     global engine
     if engine:
-        engine.terminate(); engine.wait(5); engine = None
+        engine.terminate(); rc = engine.wait(5); engine = None; assert rc == 0, f"the engine exited with {rc}"
 
 
 def fx(type_, **params):

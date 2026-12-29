@@ -64,7 +64,7 @@ Shell::~Shell()
 {
     delete m_popup;
     delete m_center;
-    delete m_menu;
+    delete m_tray; // also deletes the menu it was given
 }
 
 QString Shell::version() const { return QCoreApplication::applicationVersion(); }

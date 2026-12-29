@@ -112,3 +112,9 @@ def wait_for(cond, timeout=5.0, what="condition"):
             return v
         time.sleep(0.05)
     raise AssertionError(f"timed out waiting for {what}")
+
+
+def bus_pid(name):
+    """PID behind a bus name in this sandbox. Never match by process name: other sandboxes may run."""
+    out = sh("gdbus", "call", "--session", "-d", "org.freedesktop.DBus", "-o", "/", "-m", "org.freedesktop.DBus.GetConnectionUnixProcessID", name, check=False)
+    return int(out.split()[1].rstrip(",)")) if out else None

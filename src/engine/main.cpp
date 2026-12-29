@@ -30,5 +30,7 @@ int main(int argc, char **argv)
     if (!engine.start())
         return 1;
     bus.registerObject("/Engine", &engine, QDBusConnection::ExportScriptableContents);
+    // The session ended without a signal: do not linger as an orphan.
+    bus.connect(QString(), "/org/freedesktop/DBus/Local", "org.freedesktop.DBus.Local", "Disconnected", &app, SLOT(quit()));
     return app.exec();
 }

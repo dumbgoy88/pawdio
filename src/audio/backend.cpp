@@ -449,10 +449,20 @@ void AppEntry::attach(StreamEntry *s)
     if (!m_id.event) {
         const QJsonObject r = m_backend->store()->app(key());
         if (!m_input && m_backend->store()->setting("rememberVolumes").toBool()) {
-            if (r.contains("volume"))
-                s->setVolume(r["volume"].toDouble(1));
-            if (r["muted"].toBool())
-                s->setMuted(true);
+            const auto restore = [this, s] {
+                const QJsonObject r = m_backend->store()->app(key());
+                if (r.contains("volume") && std::abs(s->volume() - r["volume"].toDouble(1)) > 0.005)
+                    s->setVolume(r["volume"].toDouble(1));
+                if (r["muted"].toBool() && !s->muted())
+                    s->setMuted(true);
+            };
+            restore();
+            // WirePlumber restores its own idea of a new stream's volume, sometimes after us.
+            // A change made here meanwhile is already in the rule, so this never undoes it.
+            // Only for streams on their own: a group may hold deliberate differences.
+            if (m_streams.size() == 1)
+                for (int ms : {200, 900})
+                    QTimer::singleShot(ms, s, restore);
         }
         const QString out = output();
         if (!out.isEmpty() && m_backend->device(out))

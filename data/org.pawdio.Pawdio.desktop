@@ -1,0 +1,16 @@
+[Desktop Entry]
+Type=Application
+Name=Pawdio
+GenericName=Volume Mixer
+Comment=Volume, surround sound and effects from the system tray
+Exec=pawdio
+Icon=org.pawdio.Pawdio
+Categories=AudioVideo;Audio;Mixer;Qt;KDE;
+Keywords=volume;sound;audio;equalizer;surround;5.1;microphone;
+StartupNotify=false
+X-DBUS-ServiceName=org.pawdio.Pawdio
+Actions=center;
+
+[Desktop Action center]
+Name=Open control center
+Exec=pawdio --center

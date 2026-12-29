@@ -1,0 +1,29 @@
+# Maintainer: Pawdio contributors
+pkgname=pawdio
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Audio control center for the Plasma system tray: mixer, surround upmix, equalizer, effects"
+arch=(x86_64 aarch64)
+url="https://pawdio.invalid"
+license=(GPL-3.0-or-later)
+depends=(qt6-base qt6-declarative qt6-svg pulseaudio-qt libpulse pipewire pipewire-audio pipewire-pulse wireplumber
+         kstatusnotifieritem kglobalaccel layer-shell-qt libsndfile gcc-libs glibc)
+makedepends=(cmake ninja rnnoise)
+optdepends=('lsp-plugins-lv2: compressor, limiter, gate, auto gain, loudness'
+            'calf: reverb, de-esser, bass enhancer'
+            'rnnoise: microphone noise suppression')
+# Builds from the checkout this file lives in.
+_root=${PAWDIO_SOURCE:-$(realpath "$startdir/../..")}
+
+build() {
+  cmake -S "$_root" -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DBUILD_TESTING=ON
+  cmake --build build
+}
+
+check() {
+  build/pawdio-unit
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}
