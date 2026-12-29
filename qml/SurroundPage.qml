@@ -132,7 +132,8 @@ Page {
         GridLayout {
             id: grid
             readonly property bool editable: Processing.upmixMode === "matrix"
-            readonly property bool stacked: page.dev && page.dev.channels.length * 92 + 42 > parent.width
+            // A hidden frame takes its width from this grid. Measure the viewport to avoid a layout cycle.
+            readonly property bool stacked: page.multi && page.dev.channels.length * 92 + 42 > page.availableWidth - 2 * Style.pad
             rows: stacked ? -1 : 3
             columns: stacked ? 3 : -1
             flow: stacked ? GridLayout.LeftToRight : GridLayout.TopToBottom
