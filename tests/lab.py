@@ -10,7 +10,9 @@ assert os.environ.get("PAWDIO_SANDBOX"), "refusing to run outside tests/sandbox.
 
 
 def sh(*cmd, check=True):
-    return subprocess.run(cmd, check=check, capture_output=True, text=True).stdout
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    assert not check or r.returncode == 0, f"{cmd}: {r.stderr.strip()}"
+    return r.stdout
 
 
 def write_wav(path, data):

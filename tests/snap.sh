@@ -10,5 +10,5 @@ exec "$root/tests/sandbox.sh" bash -c '
     mkdir -p "$XDG_CONFIG_HOME/pawdio"; [[ -n $SNAP_CONFIG ]] && cp "$SNAP_CONFIG" "$XDG_CONFIG_HOME/pawdio/config.json"
     export LADSPA_PATH=$SNAP_ROOT/build:/usr/lib/ladspa QT_QPA_PLATFORMTHEME=kde QT_QUICK_BACKEND=software XDG_CURRENT_DESKTOP=KDE KDE_SESSION_VERSION=6
     cd "$SNAP_ROOT"; python3 tests/snap_audio.py & p=$!
-    sleep 1; timeout 50 build/pawdio --snapshot "$SNAP_OUT" $SNAP_PAGES 2>&1 | grep -vE "propagateSizeHints|^$"
+    for _ in {1..150}; do [[ $(pactl list short sink-inputs | wc -l) -ge 4 ]] && break; sleep 0.1; done; timeout 50 build/pawdio --snapshot "$SNAP_OUT" $SNAP_PAGES 2>&1 | grep -vE "propagateSizeHints|^$"
     kill $p; pkill -P $p; true'

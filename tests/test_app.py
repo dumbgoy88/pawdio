@@ -47,6 +47,7 @@ def test_master_volume():
     v0 = percent(sinks()["test_surround51"]); start()
     assert percent(sinks()["test_surround51"]) == v0, "starting changed the volume"
     ctl("volume", "40"); wait_for(lambda: percent(sinks()["test_surround51"]) == 40, what="volume 40")
+    assert len({v["value"] for v in sinks()["test_surround51"]["volume"].values()}) == 1, "channels lost their volume"
     ctl("volume", "+5"); wait_for(lambda: percent(sinks()["test_surround51"]) == 45, what="volume 45")
     ctl("volume", "500"); wait_for(lambda: percent(sinks()["test_surround51"]) == 100, what="cap at 100")
     ctl("mute"); wait_for(lambda: sinks()["test_surround51"]["mute"], what="mute")
@@ -186,7 +187,7 @@ def main():
     for n in names:
         t = time.time()
         try:
-            sh("pactl", "set-default-sink", "test_surround51"); sh("pactl", "set-sink-volume", "test_surround51", "70%")
+            sh("pactl", "set-default-sink", "test_surround51"); n == "test_master_volume" or sh("pactl", "set-sink-volume", "test_surround51", "70%")
             sh("rm", "-rf", CFG); globals()[n](); stop(); print(f"PASS {n} ({time.time() - t:.1f}s)", flush=True)
         except Exception as e:
             failed += 1; print(f"FAIL {n}: {type(e).__name__}: {e}", flush=True)

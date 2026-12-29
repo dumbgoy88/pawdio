@@ -4,7 +4,6 @@ pkgver=0.1.0
 pkgrel=1
 pkgdesc="Audio control center for the Plasma system tray: mixer, surround upmix, equalizer, effects"
 arch=(x86_64 aarch64)
-url="https://pawdio.invalid"
 license=(GPL-3.0-or-later)
 depends=(qt6-base qt6-declarative qt6-svg pulseaudio-qt libpulse pipewire pipewire-audio pipewire-pulse wireplumber
          kstatusnotifieritem kglobalaccel layer-shell-qt libsndfile gcc-libs glibc)

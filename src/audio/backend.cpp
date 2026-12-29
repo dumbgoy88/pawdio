@@ -112,7 +112,11 @@ void DeviceEntry::setVolume(double v)
     const double top = std::min(limit(), std::max(m_backend->maxVolume(), std::min(volume(), 1.5)));
     v = std::clamp(v, 0.0, top);
     const qint64 now = m_dev->volume(), want = AudioBackend::toPulse(v);
-    if (now > 0) {
+    const auto each = m_dev->channelVolumes();
+    // PipeWire reports 0 for the third and later channels of a virtual device whose volume was
+    // never set, although it plays them. Scaling would turn those zeros into real silence.
+    const bool unset = m_virtual && each.size() > 2 && std::count(each.begin() + 2, each.end(), 0) == each.size() - 2;
+    if (now > 0 && !unset) {
         m_dev->setVolume(want);
     } else {
         // Scaling zero loses the balance, so raise every channel together.

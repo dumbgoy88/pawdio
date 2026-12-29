@@ -403,7 +403,7 @@ QString Profiles::describe(const QVariantMap &r) const
     if (AppEntry *a = m_backend->apps()->find(v))
         app = a->label();
     if (app.isEmpty())
-        app = m_store->app(v)["seenAs"].toString(v);
+        app = m_store->app(v)["seenAs"].toString(v.section(u':', -1));
     return when == u"output" ? "Sound plays on " + dev : when == u"connected" ? dev + " is connected" : when == u"headphones" ? QStringLiteral("Headphones are in use")
          : when == u"playing" ? app + " is playing" : app + " is open";
 }
