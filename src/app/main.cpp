@@ -10,7 +10,39 @@
 #include <QLibraryInfo>
 #include <QQuickImageProvider>
 #include <QQuickItem>
+#include <QStandardPaths>
 #include <cstdio>
+
+// Streams name a program ("fooyin"); its desktop file knows the icon ("org.fooyin.fooyin").
+static QString desktopIcon(const QString &program)
+{
+    static const QHash<QString, QString> icons = [] {
+        QHash<QString, QString> m;
+        for (const QString &dir : QStandardPaths::standardLocations(QStandardPaths::ApplicationsLocation))
+            for (const QFileInfo &fi : QDir(dir).entryInfoList({"*.desktop"}, QDir::Files)) {
+                QFile f(fi.filePath());
+                if (!f.open(QIODevice::ReadOnly))
+                    continue;
+                QString icon, exec, wm;
+                for (QByteArray l = f.readLine(); !l.isEmpty(); l = f.readLine()) {
+                    if (l.startsWith("[Desktop Action"))
+                        break;
+                    const QString v = QString::fromUtf8(l.mid(l.indexOf('=') + 1)).trimmed();
+                    if (l.startsWith("Icon=")) icon = v;
+                    if (l.startsWith("Exec=")) exec = v.section(u' ', 0, 0).remove(u'"').section(u'/', -1);
+                    if (l.startsWith("StartupWMClass=")) wm = v;
+                }
+                if (icon.isEmpty())
+                    continue;
+                // The user's own entries come first and win.
+                for (const QString &k : {fi.completeBaseName(), wm, exec, fi.completeBaseName().section(u'.', -1)})
+                    if (const QString key = k.toLower(); !key.isEmpty() && key != u"env" && key != u"sh" && key != u"flatpak" && !m.contains(key))
+                        m[key] = icon;
+            }
+        return m;
+    }();
+    return icons.value(program.toLower());
+}
 
 // Application icons from the user's icon theme, with a kit icon as the last resort.
 class IconProvider : public QQuickImageProvider
@@ -23,6 +55,8 @@ public:
         const QString name = QUrl::fromPercentEncoding(id.toUtf8());
         QIcon icon = name.startsWith(u'/') ? QIcon(name) : QIcon::fromTheme(name);
         if (icon.isNull()) icon = QIcon::fromTheme(name.toLower());
+        if (icon.isNull())
+            if (const QString d = desktopIcon(name); !d.isEmpty()) icon = d.startsWith(u'/') ? QIcon(d) : QIcon::fromTheme(d);
         if (icon.isNull()) icon = QIcon::fromTheme(name.section(u'.', -1).toLower());
         if (icon.isNull()) icon = QIcon::fromTheme("applications-multimedia");
         QPixmap p = icon.pixmap(s);

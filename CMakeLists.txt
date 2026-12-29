@@ -84,7 +84,7 @@ if(BUILD_TESTING)
   endforeach()
   # Each group gets its own private audio server, so they can run in parallel (ctest -j).
   foreach(group surround_r surround_e surround_c surround_l surround_n surround_m surround_7 downmix speakers eq effect_simple effect_width effect_filters effect_limiter effect_compressor effect_convolver effect_agc effect_calf effect_missing
-      route_bypass route_respects route_default route_survives route_server route_stuck route_hotplug route_combine mic_chain mic_denoise)
+      route_bypass route_respects route_default route_survives route_server route_stuck route_hotplug route_combine mic_chain mic_denoise latency)
     add_test(NAME audio_${group} COMMAND ${CMAKE_SOURCE_DIR}/tests/sandbox.sh python3 tests/test_audio.py test_${group} WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
     set_tests_properties(audio_${group} PROPERTIES TIMEOUT 120)
   endforeach()

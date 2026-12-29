@@ -403,6 +403,30 @@ def speak(x):
     return r.stop()
 
 
+def added_latency():
+    """Record the application's own output and the device's in one capture, and compare."""
+    click = np.zeros(RATE * 3, np.float32); click[RATE * 2: RATE * 2 + 200] = tone(1000, 200 / RATE, .5) + .3
+    path = os.environ["PAWDIO_SANDBOX"] + "/lat.wav"
+    p = play(stereo(click), name="clicker"); wait_for(lambda: route_name("clicker"), what="player"); time.sleep(.5)
+    rec = subprocess.Popen(["pw-cat", "-r", "--target", "0", "--channels", "2", "--rate", str(RATE), "--format", "f32", "-P", '{"node.name": "lat-rec"}', path], stderr=subprocess.DEVNULL)
+    wait_for(lambda: "lat-rec:input_FR" in sh("pw-link", "-i"), what="capture ports")
+    sh("pw-link", "clicker:output_FL", "lat-rec:input_FL"); sh("pw-link", "test_surround51:monitor_FL", "lat-rec:input_FR")
+    p.wait(); time.sleep(.2); rec.send_signal(2); rec.wait()
+    raw = open(path, "rb").read(); x = np.frombuffer(raw[raw.index(b"data") + 8:][: (len(raw) - raw.index(b"data") - 8) // 8 * 8], "<f4").reshape(-1, 2)
+    n = 1 << 18; a, b = np.fft.rfft(x[:, 0], n), np.fft.rfft(x[:, 1], n)
+    assert np.abs(x).max(axis=0).min() > .05, "a side of the capture is silent"
+    return np.fft.irfft(b * np.conj(a), n).argmax() / RATE * 1000
+
+
+def test_latency():
+    apply(None); direct = added_latency()
+    apply({"chain": [fx("eq", preamp=0, bands=[{"type": "peak", "freq": 100, "gain": 3, "q": 1, "ch": "all"}])], "protect": False}); eq = added_latency() - direct
+    apply({"chain": [], "upmix": upmix("cinema", rear=-4, separation=.9)}); full = added_latency() - direct
+    print(f"     added latency: equalizer {eq:.2f} ms; surround with protection {full:.2f} ms, reported {status()['latencyMs']} ms")
+    assert abs(eq) < .1, f"the equalizer chain added {eq:.2f} ms"
+    assert abs(full - status()["latencyMs"]) < 1.5, f"measured {full:.2f}, reported {status()['latencyMs']}"
+
+
 def test_mic_chain():
     bus("Apply", json.dumps({"outputs": {}, "inputs": {"test_mic": {"chain": [fx("preamp", gain=-9), fx("denoise", mix=0)]}}}))
     wait_for(lambda: status()["micActive"], what="microphone chain"); time.sleep(.5)
