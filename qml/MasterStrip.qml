@@ -11,7 +11,7 @@ ColumnLayout {
     property bool metering: visible
     property alias meter: meter
     spacing: 4
-    LevelMeter { id: meter; source: strip.device; running: strip.metering && Settings.showMeters && strip.device !== null; perChannel: !strip.input }
+    LevelMeter { id: meter; source: strip.device; running: strip.metering && Settings.showMeters && strip.device !== null && (strip.input || Audio.playing); perChannel: !strip.input }
 
     RowLayout {
         spacing: 4

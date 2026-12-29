@@ -1,4 +1,5 @@
 #include "shell.h"
+#include "audio/meters.h"
 #include "core/placement.h"
 #include <KGlobalAccel>
 #include <KStatusNotifierItem>
@@ -22,6 +23,18 @@
 #include <QScreen>
 #include <QStandardPaths>
 #include <QUrl>
+
+void registerQmlTypes()
+{
+    qmlRegisterType<LevelMeter>("Pawdio", 1, 0, "LevelMeter");
+    qmlRegisterType<SpectrumTap>("Pawdio", 1, 0, "SpectrumTap");
+    qmlRegisterType<SpeakerTest>("Pawdio", 1, 0, "SpeakerTest");
+    qmlRegisterUncreatableType<DeviceEntry>("Pawdio", 1, 0, "DeviceEntry", "");
+    qmlRegisterUncreatableType<StreamEntry>("Pawdio", 1, 0, "StreamEntry", "");
+    qmlRegisterUncreatableType<AppEntry>("Pawdio", 1, 0, "AppEntry", "");
+    qmlRegisterUncreatableType<AppModel>("Pawdio", 1, 0, "AppModel", "");
+    qmlRegisterUncreatableType<ChainModel>("Pawdio", 1, 0, "ChainModel", "");
+}
 
 Shell::Shell(Store *store, AudioBackend *audio, Processing *proc, Profiles *profiles, QObject *parent)
     : QObject(parent), m_store(store), m_audio(audio), m_proc(proc), m_profiles(profiles)

@@ -20,7 +20,19 @@ static pa_proplist *props(const char *name, const char *role)
     return p;
 }
 
-bool PulseStream::record(const QByteArray &source, int channels, int rate, bool peaks, int fragmentMs, quint32 monitorOf)
+bool PulseStream::deviceMap(DeviceEntry *d, pa_channel_map *map)
+{
+    pa_channel_map_init(map);
+    if (!d || !d->device())
+        return false;
+    const QStringList names = d->device()->rawChannels();
+    map->channels = quint8(std::min<int>(names.size(), PA_CHANNELS_MAX));
+    for (int i = 0; i < map->channels; ++i)
+        map->map[i] = pa_channel_position_from_string(names[i].toLatin1().constData());
+    return pa_channel_map_valid(map);
+}
+
+bool PulseStream::record(const QByteArray &source, int channels, int rate, bool peaks, int fragmentMs, quint32 monitorOf, const pa_channel_map *map)
 {
     closeStream();
     pa_context *c = readyContext();
@@ -28,7 +40,7 @@ bool PulseStream::record(const QByteArray &source, int channels, int rate, bool 
         return false;
     const pa_sample_spec spec{PA_SAMPLE_FLOAT32NE, quint32(rate), quint8(channels)};
     pa_proplist *p = props("Pawdio meter", nullptr);
-    m_stream = pa_stream_new_with_proplist(c, "Level meter", &spec, nullptr, p);
+    m_stream = pa_stream_new_with_proplist(c, "Level meter", &spec, map, p);
     pa_proplist_free(p);
     if (!m_stream)
         return false;
@@ -46,7 +58,9 @@ bool PulseStream::record(const QByteArray &source, int channels, int rate, bool 
     pa_buffer_attr attr;
     memset(&attr, 0xff, sizeof attr);
     attr.fragsize = std::max<quint32>(sizeof(float) * channels, sizeof(float) * channels * rate * fragmentMs / 1000);
-    int flags = PA_STREAM_DONT_MOVE | PA_STREAM_ADJUST_LATENCY | PA_STREAM_DONT_INHIBIT_AUTO_SUSPEND;
+    // Not PA_STREAM_DONT_INHIBIT_AUTO_SUSPEND: on PipeWire such a stream is never completed while
+    // the device sleeps, and does not reliably wake up with it.
+    int flags = PA_STREAM_DONT_MOVE | PA_STREAM_ADJUST_LATENCY;
     if (peaks)
         flags |= PA_STREAM_PEAK_DETECT;
     if (pa_stream_connect_record(m_stream, source.isEmpty() ? nullptr : source.constData(), &attr, pa_stream_flags_t(flags)) < 0) {
@@ -98,9 +112,28 @@ void PulseStream::closeStream()
     pa_stream_set_read_callback(m_stream, nullptr, nullptr);
     pa_stream_set_write_callback(m_stream, nullptr, nullptr);
     pa_stream_set_state_callback(m_stream, nullptr, nullptr);
-    if (pa_stream_get_state(m_stream) == PA_STREAM_READY || pa_stream_get_state(m_stream) == PA_STREAM_CREATING)
-        pa_stream_disconnect(m_stream);
-    pa_stream_unref(std::exchange(m_stream, nullptr));
+    pa_stream *s = std::exchange(m_stream, nullptr);
+    switch (pa_stream_get_state(s)) {
+    case PA_STREAM_CREATING:
+        // libpulse cannot cancel a stream the server is still setting up; dropping it now would
+        // leave it running there for good. Let it finish, then take it down.
+        pa_stream_set_state_callback(s, [](pa_stream *s, void *) {
+            const pa_stream_state_t st = pa_stream_get_state(s);
+            if (st == PA_STREAM_READY)
+                pa_stream_disconnect(s);
+            else if (st == PA_STREAM_FAILED || st == PA_STREAM_TERMINATED) {
+                pa_stream_set_state_callback(s, nullptr, nullptr);
+                pa_stream_unref(s);
+            }
+        }, nullptr);
+        return;
+    case PA_STREAM_READY:
+        pa_stream_disconnect(s);
+        break;
+    default:
+        break;
+    }
+    pa_stream_unref(s);
 }
 
 // ---------------------------------------------------------------- level meter
@@ -171,7 +204,10 @@ void LevelMeter::update()
     if (auto *d = qobject_cast<DeviceEntry *>(s)) {
         if (m_perChannel)
             m_channels = std::max<int>(1, d->channels().size());
-        record((d->isInput() ? d->name() : d->name() + ".monitor").toUtf8(), m_channels, 25, true, 40);
+        // Without the device's own map the server assumes another channel order.
+        pa_channel_map map;
+        const bool mapped = m_perChannel && deviceMap(d, &map) && map.channels == m_channels;
+        record((d->isInput() ? d->name() : d->name() + ".monitor").toUtf8(), m_channels, 25, true, 40, PA_INVALID_INDEX, mapped ? &map : nullptr);
     } else if (auto *e = qobject_cast<StreamEntry *>(s); e && e->stream()) {
         if (e->isInput())
             return;
@@ -312,11 +348,7 @@ void SpeakerTest::next()
     if (!open()) {
         m_channels = m_device->channels();
         pa_channel_map map;
-        pa_channel_map_init(&map);
-        map.channels = m_channels.size();
-        for (int i = 0; i < m_channels.size(); ++i)
-            map.map[i] = pa_channel_position_from_string(m_device->device()->rawChannels().value(i).toLatin1().constData());
-        if (!pa_channel_map_valid(&map) || !playback(m_device->name().toUtf8(), map, "test")) {
+        if (!deviceMap(m_device, &map) || !playback(m_device->name().toUtf8(), map, "test")) {
             stop();
             return;
         }

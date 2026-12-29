@@ -10,6 +10,8 @@ class KStatusNotifierItem;
 class QAction;
 class QMenu;
 
+void registerQmlTypes();
+
 class Shell : public QObject
 {
     Q_OBJECT

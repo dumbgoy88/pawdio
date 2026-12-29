@@ -131,6 +131,18 @@ def test_volume_limit():
     sh("pactl", "set-sink-volume", "test_surround51", "80%"); wait_for(lambda: percent(sinks()["test_surround51"]) == 50, what="limit against others")
 
 
+def test_mixer_leaves_no_streams_behind():
+    start(); count = lambda: len(sh("pactl", "list", "short", "source-outputs").splitlines())
+    for playing in (False, True):
+        p = play(quiet(), name="music", extra=props("Music", "music")) if playing else None
+        time.sleep(.5)
+        for _ in range(4):
+            ctl("mixer"); time.sleep(.25); ctl("mixer"); time.sleep(.35)
+        ctl("mixer"); time.sleep(.8); assert bool(count()) == playing, f"{count()} meters while the mixer is open"
+        ctl("mixer"); wait_for(lambda: count() == 0, 3, f"no meters after closing (playing={playing}, left {count()})")
+        if p: p.kill()
+
+
 def test_server_restart():
     start(); ctl("profile", "music"); wait_for(lambda: state()["processing"], 8, "processing")
     sh(os.environ["PAWDIO_SANDBOX"] + "/server", "restart")

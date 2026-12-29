@@ -34,7 +34,10 @@ Item {
     Accessible.onDecreaseAction: nudge(-1, false)
 
     WriteValue { id: write; target: control }
-    onValueChanged: if (pressed && value !== mouse.dragValue) write.apply(mouse.dragValue)
+    onValueChanged: if (pressed && value !== mouse.dragValue) {
+        mouse.contested = true
+        write.apply(mouse.dragValue)
+    }
 
     function fraction(v) {
         return isFinite(v) && span ? Math.max(0, Math.min(1, (v - from) / span)) : 0
@@ -76,6 +79,9 @@ Item {
         property real startValue: 0
         property real startPos: 0
         property bool fine: false
+        // Something else changed the value during the drag. The hand on the slider wins,
+        // so its value is sent once more on release and both sides agree again.
+        property bool contested: false
         property real wheelRemainder: 0
         function along(event) {
             return control.relativeDrag ? event.x - event.y : control.vertical ? height - event.y : event.x
@@ -107,7 +113,11 @@ Item {
             startValue = dragValue
             startPos = along(event)
         }
-        onReleased: if (control.value !== dragValue) write.apply(dragValue)
+        onReleased: {
+            if (control.value !== dragValue) write.apply(dragValue)
+            if (contested) control.moved(dragValue)
+            contested = false
+        }
         onWheel: wheel => {
             wheelRemainder += (wheel.angleDelta.y || wheel.angleDelta.x) / 120
             const steps = Math.trunc(wheelRemainder)

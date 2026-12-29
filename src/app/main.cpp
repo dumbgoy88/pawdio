@@ -124,14 +124,7 @@ int main(int argc, char **argv)
         return 0;
     }
 
-    qmlRegisterType<LevelMeter>("Pawdio", 1, 0, "LevelMeter");
-    qmlRegisterType<SpectrumTap>("Pawdio", 1, 0, "SpectrumTap");
-    qmlRegisterType<SpeakerTest>("Pawdio", 1, 0, "SpeakerTest");
-    qmlRegisterUncreatableType<DeviceEntry>("Pawdio", 1, 0, "DeviceEntry", "");
-    qmlRegisterUncreatableType<StreamEntry>("Pawdio", 1, 0, "StreamEntry", "");
-    qmlRegisterUncreatableType<AppEntry>("Pawdio", 1, 0, "AppEntry", "");
-    qmlRegisterUncreatableType<AppModel>("Pawdio", 1, 0, "AppModel", "");
-    qmlRegisterUncreatableType<ChainModel>("Pawdio", 1, 0, "ChainModel", "");
+    registerQmlTypes();
 
     Store store;
     AudioBackend audio(&store);

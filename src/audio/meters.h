@@ -16,7 +16,8 @@ protected:
     virtual size_t writable(float *data, size_t samples) { Q_UNUSED(data) return samples; }
     virtual void failed() {}
     // `monitorOf`: record one playback stream instead of the whole device.
-    bool record(const QByteArray &source, int channels, int rate, bool peaks, int fragmentMs, quint32 monitorOf = PA_INVALID_INDEX);
+    bool record(const QByteArray &source, int channels, int rate, bool peaks, int fragmentMs, quint32 monitorOf = PA_INVALID_INDEX, const pa_channel_map *map = nullptr);
+    static bool deviceMap(DeviceEntry *d, pa_channel_map *map);
     bool playback(const QByteArray &sink, const pa_channel_map &map, const char *role);
     void closeStream();
     bool open() const { return m_stream; }
