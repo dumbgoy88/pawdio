@@ -23,6 +23,9 @@ core on a Ryzen 9 7950X3D and adds 3 ms, all of it limiter look-ahead.
 
 ## Install on Arch Linux
 
+Download the package from the [latest release](https://github.com/dumbgoy88/pawdio/releases/latest) and run
+`sudo pacman -U pawdio-*.pkg.tar.zst`, or build it yourself:
+
 ```sh
 git clone https://github.com/dumbgoy88/pawdio.git
 cd pawdio/packaging/arch
@@ -32,6 +35,9 @@ pawdio
 ```
 
 Turn on **Settings › Start with Plasma** to have your effects and rules after login.
+
+To avoid two volume icons, right-click the tray arrow, choose **Configure System Tray › Entries** and set
+Plasma's **Audio Volume** to *Always hidden*. Do not disable it: it handles the volume keys.
 
 ## Use
 

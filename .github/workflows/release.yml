@@ -1,0 +1,51 @@
+# Builds the Arch package in a clean container. A version tag also publishes it as a release.
+name: Package
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  arch:
+    runs-on: ubuntu-latest
+    container: archlinux:base-devel
+    steps:
+      - name: Install tools
+        run: pacman -Syu --noconfirm --needed git github-cli
+      - uses: actions/checkout@v4
+      - name: Check that tag and package version agree
+        if: github.ref_type == 'tag'
+        run: |
+          . packaging/arch/PKGBUILD
+          test "v$pkgver" = "$GITHUB_REF_NAME"
+          grep -q "project(pawdio VERSION $pkgver " CMakeLists.txt
+      - name: Build and run the unit tests
+        run: |
+          useradd -m builder
+          echo "builder ALL=(ALL) NOPASSWD: /usr/bin/pacman" > /etc/sudoers.d/builder
+          chown -R builder .
+          cd packaging/arch
+          sudo -u builder makepkg -s --noconfirm
+          rm -f ./*-debug-*.pkg.tar.zst
+          sha256sum ./*.pkg.tar.zst | sed 's# \./# #' > SHA256SUMS
+          cat SHA256SUMS
+      - name: Install, run and remove
+        run: |
+          pacman -U --noconfirm packaging/arch/*.pkg.tar.zst
+          pawdioctl --version
+          ! ldd /usr/bin/pawdio /usr/bin/pawdio-engine | grep "not found"
+          pacman -R --noconfirm pawdio
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arch-package
+          path: |
+            packaging/arch/*.pkg.tar.zst
+            packaging/arch/SHA256SUMS
+      - name: Publish
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "Pawdio ${GITHUB_REF_NAME#v}" --notes-file "docs/releases/$GITHUB_REF_NAME.md" packaging/arch/*.pkg.tar.zst packaging/arch/SHA256SUMS
