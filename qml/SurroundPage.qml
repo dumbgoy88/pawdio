@@ -28,9 +28,9 @@ Page {
             spacing: 6
             Flow {
                 Layout.fillWidth: true
-                spacing: 4
+                spacing: page.availableWidth < 600 ? 2 : 4
                 Repeater { model: SurroundModes.list
-                    PawButton { required property var modelData; text: modelData.text; checked: Processing.upmixMode === modelData.value; onClicked: Processing.upmixMode = modelData.value } }
+                    PawButton { required property var modelData; compact: page.availableWidth < 720; padding: compact ? 2 : 8; text: modelData.text; checked: Processing.upmixMode === modelData.value; onClicked: Processing.upmixMode = modelData.value } }
             }
             PawLabel { text: SurroundModes.about(Processing.upmixMode); small: true; dim: true; wrapMode: Text.WordWrap; Layout.fillWidth: true }
         }
@@ -42,11 +42,24 @@ Page {
             Layout.fillWidth: true
             Layout.alignment: Qt.AlignTop
             spacing: 6
-            SpeakerMap { id: map; Layout.fillWidth: true; device: page.dev; tester: tester; selected: page.chosen; onPicked: c => page.chosen = c }
+            SpeakerMap {
+                id: map
+                Layout.fillWidth: true
+                device: page.dev
+                tester: tester
+                selected: page.chosen
+                onPicked: c => page.chosen = c
+                inView: {
+                    // Read the scroll position so the mapped coordinates update.
+                    page.contentItem.contentY
+                    const top = mapToItem(page, 0, 0).y
+                    return top < page.height && top + height > 0
+                }
+            }
             RowLayout {
-                PawButton { iconName: "play"; text: qsTr("Test all, one by one"); enabled: page.dev !== null; onClicked: tester.playAll() }
-                PawButton { iconName: "stop"; text: qsTr("Stop"); enabled: tester.channel !== ""; onClicked: tester.stop() }
-                PawLabel { text: qsTr("Quiet noise, under −18 dBFS"); small: true; dim: true; Layout.fillWidth: true; elide: Text.ElideRight }
+                PawButton { compact: map.width < 400; iconName: "play"; text: qsTr("Test all, one by one"); enabled: page.dev !== null; onClicked: tester.playAll() }
+                PawButton { compact: map.width < 400; iconName: "stop"; text: qsTr("Stop"); enabled: tester.channel !== ""; onClicked: tester.stop() }
+                PawLabel { text: qsTr("Quiet noise, under −18 dBFS"); small: true; dim: true; Layout.fillWidth: true; wrapMode: Text.WordWrap }
             }
         }
         PawFrame {
@@ -91,7 +104,7 @@ Page {
             Flow {
                 Layout.fillWidth: true
                 spacing: 6
-                component Up: PawKnob { property string key; width: 88; value: page.up[key]; onMoved: v => Processing.setUpmixParam(key, v) }
+                component Up: PawKnob { property string key; width: parent.width >= 696 ? 72 : 88; value: page.up[key]; onMoved: v => Processing.setUpmixParam(key, v) }
                 component Level: Up { suffix: " dB"; from: -30; to: 6; stepSize: 0.5; decimals: 1; defaultValue: -3; value: Math.max(-30, page.up[key]); onMoved: v => Processing.setUpmixParam(key, v <= -29.9 ? -90 : v) }
                 Level { key: "front"; label: qsTr("Front") }
                 Level { key: "center"; label: qsTr("Center") }
@@ -119,8 +132,10 @@ Page {
         GridLayout {
             id: grid
             readonly property bool editable: Processing.upmixMode === "matrix"
-            rows: 3
-            flow: GridLayout.TopToBottom
+            readonly property bool stacked: page.dev && page.dev.channels.length * 92 + 42 > parent.width
+            rows: stacked ? -1 : 3
+            columns: stacked ? 3 : -1
+            flow: stacked ? GridLayout.LeftToRight : GridLayout.TopToBottom
             columnSpacing: 6
             PawLabel { text: "" }
             PawLabel { text: qsTr("Left") }
