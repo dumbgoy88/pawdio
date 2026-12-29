@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+<g stroke="#241922" stroke-linecap="round" stroke-linejoin="round">
+
+<path d="M4 29Q5 6 14 8L20 10Q32 0 44 10L50 8Q60 6 60 29V40L54 45L50 50L44 51Q32 65 20 51L14 50L10 45L4 40Z" fill="#fff2ce" stroke="#fff2ce" stroke-width="6"/>
+<path d="M3 35Q3 8 13 8L25 12H39L51 8Q61 8 61 35L51 44H13Z" fill="#a45434" stroke-width="3"/>
+<path d="M6 26Q9 7 17 11L21 14L11 22L13 17Z M58 26Q55 7 47 11L43 14L53 22L51 17Z" stroke="none" fill="#e59553"/>
+<path d="M9 35C9 -6 55 -6 55 35" fill="#814968" stroke-width="4"/>
+<path d="M15 15C22 2 42 2 49 15" fill="none" stroke="#e8a3af" stroke-width="2"/>
+<path d="M12 41L12 30Q13 17 27 16L24 11Q30 11 34 15L40 13L39 17Q52 18 52 30V41L55 46H50L51 50L45 51Q32 65 19 51L13 50L14 46H9Z" fill="#f5c38e" stroke-width="3.2"/>
+<path d="M14 41V30Q16 19 29 17L27 13Q32 14 34 17L38 15L37 18Q50 20 50 30V41L52 44H46L48 48L42 48Q32 58 22 48H16L18 44H12Z" fill="#fff2ce" stroke="none"/>
+<path d="M14 39V29Q16 19 26 18L23 22L28 21L27 31Q26 39 19 39Z" fill="#d98348" stroke="none"/>
+<path d="M28 42Q32 44 36 42C36 52 28 52 28 42Z" fill="#f99082" stroke-width="2"/>
+<path d="M26 41Q29 44 32 41Q35 44 38 41" fill="none" stroke-width="1.8"/>
+<path d="M30 38H34L32 40Z" stroke-width="2.6"/>
+
+<g transform="">
+<rect x="19" y="27" width="7" height="10" rx="3.5" fill="#241922" stroke="none"/>
+<circle cx="21.7" cy="30" r="1.5" fill="#fff" stroke="none"/>
+<path d="M19 40H22" stroke="#ff9f80" stroke-width="3"/>
+<rect x="7" y="22" width="9" height="22" rx="3" fill="#884869" stroke-width="3"/>
+<path d="M10 25H12V39" fill="none" stroke="#da8ca4" stroke-width="2"/>
+<rect x="3" y="26" width="7" height="15" rx="3" fill="#ffce67" stroke-width="3"/>
+</g>
+<g transform="translate(64 0) scale(-1 1)">
+<rect x="19" y="27" width="7" height="10" rx="3.5" fill="#241922" stroke="none"/>
+<circle cx="21.7" cy="30" r="1.5" fill="#fff" stroke="none"/>
+<path d="M19 40H22" stroke="#ff9f80" stroke-width="3"/>
+<rect x="7" y="22" width="9" height="22" rx="3" fill="#884869" stroke-width="3"/>
+<path d="M10 25H12V39" fill="none" stroke="#da8ca4" stroke-width="2"/>
+<rect x="3" y="26" width="7" height="15" rx="3" fill="#ffce67" stroke-width="3"/>
+</g>
+</g>
+</svg>
