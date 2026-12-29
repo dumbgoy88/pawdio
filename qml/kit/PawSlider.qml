@@ -4,6 +4,7 @@ RangeInput {
     id: slider
     implicitWidth: vertical ? Style.row : 160
     implicitHeight: vertical ? 160 : Style.row
+    property bool centered: false
     readonly property real offset: Math.round(position * travel)
     readonly property real tick: Math.round(mark * travel + handleSize / 2)
 
@@ -14,8 +15,11 @@ RangeInput {
         height: slider.vertical ? slider.travel + 4 : 10
         inset: true
         Rectangle {
-            readonly property int length: Math.round(slider.travel * slider.position)
-            x: 2; y: slider.vertical ? parent.height - 2 - height : 2
+            readonly property int origin: slider.centered ? Math.round(slider.travel / 2) : 0
+            readonly property int start: Math.min(origin, slider.offset)
+            readonly property int length: Math.abs(slider.offset - origin)
+            x: slider.vertical ? 2 : 2 + start
+            y: slider.vertical ? parent.height - 2 - height - start : 2
             width: slider.vertical ? 6 : length
             height: slider.vertical ? length : 6
             color: slider.muted ? Style.bevelDark : Style.accent

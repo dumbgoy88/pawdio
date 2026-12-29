@@ -16,7 +16,7 @@ Window {
     color: Style.window
     title: "Pawdio"
     readonly property var out: Audio.output
-    readonly property bool live: visible
+    readonly property bool live: visible && visibility !== Window.Minimized
 
     Binding { target: Style; property: "showMascot"; value: Settings.showMascot }
     Binding { target: Style; property: "reducedMotion"; value: !Settings.animations }
@@ -26,11 +26,32 @@ Window {
     PawFrame { anchors.fill: parent; padding: 0 }
 
     // A calm mood: do not change faces with every drum hit.
-    property string mood: "idle"
+    function currentMood() {
+        return Mood.pick({clip: master.meter.clip, notice: Shell.notice, device: win.out, mic: Settings.micExpanded,
+            muted: win.out && win.out.muted, playing: Audio.playing, surround: Processing.active && Processing.upmixMode !== "off",
+            level: Style.reducedMotion ? 0 : master.meter.level})
+    }
+    readonly property string mood: !live || !Settings.showMascot ? "idle"
+        : Style.reducedMotion ? currentMood() : sample.mood
     Timer {
-        interval: 900; repeat: true; running: win.live; triggeredOnStart: true
-        onTriggered: win.mood = Mood.pick({clip: master.meter.clip, notice: Shell.notice, device: win.out, mic: Settings.micExpanded,
-            muted: win.out && win.out.muted, playing: Audio.playing, surround: Processing.active && Processing.upmixMode !== "off", level: master.meter.level})
+        id: sample
+        property string mood: "idle"
+        interval: 900; repeat: true; triggeredOnStart: true
+        running: win.live && Settings.showMascot && !Style.reducedMotion
+        onTriggered: mood = win.currentMood()
+    }
+
+    readonly property bool empty: list.contentHeight < 4
+    Component {
+        id: seat
+        ListeningSeat {
+            size: 64
+            mood: win.mood
+            animated: win.live
+            HoverHandler { id: pet }
+            PawTip { visible: pet.hovered; text: ({sleepy: qsTr("Pip is napping. Nothing is playing."), worried: qsTr("Too loud! The sound is clipping."), tilt: qsTr("Hm? Something was unplugged."),
+                excited: qsTr("Surround sound!"), muted: qsTr("Pip can't hear a thing."), headset: qsTr("Pip is ready to talk."), bliss: qsTr("This is Pip's favorite part.")})[win.mood] || qsTr("Pip is listening.") }
+        }
     }
 
     ColumnLayout {
@@ -38,45 +59,45 @@ Window {
         anchors { fill: parent; margins: 10 }
         spacing: 6
 
-        RowLayout {
-            spacing: 8
-            Mascot {
-                size: 64; mood: win.mood; animated: win.live
-                HoverHandler { id: pet }
-                PawTip { visible: pet.hovered; text: ({sleepy: qsTr("Pip is napping. Nothing is playing."), worried: qsTr("Too loud! The sound is clipping."), tilt: qsTr("Hm? Something was unplugged."),
-                    excited: qsTr("Surround sound!"), muted: qsTr("Pip can't hear a thing."), headset: qsTr("Pip is ready to talk."), bliss: qsTr("This is Pip's favorite part.")})[win.mood] || qsTr("Pip is listening.") }
-            }
-            ColumnLayout {
+        Rectangle {
+            Layout.fillWidth: true
+            Layout.leftMargin: -6; Layout.rightMargin: -6; Layout.topMargin: -6
+            implicitHeight: tools.implicitHeight + 6
+            color: Style.accent
+            RowLayout {
+                id: tools
+                anchors { fill: parent; leftMargin: 6; rightMargin: 3 }
                 spacing: 4
-                RowLayout {
-                    spacing: 4
-                    PawLabel { text: "Pawdio"; bold: true; Layout.fillWidth: true }
-                    PawButton { compact: true; iconName: "undo"; visible: Store.canUndo; tip: qsTr("Undo: %1").arg(Store.undoText); onClicked: Store.undo() }
-                    PawButton { compact: true; iconName: "bypass"; checked: Processing.bypass; tip: Processing.bypass ? qsTr("Processing is bypassed. Click to turn it back on") : qsTr("Bypass all processing to compare"); onClicked: Processing.bypass = !Processing.bypass }
-                    PawButton { compact: true; iconName: Settings.popupPinned ? "unpin" : "pin"; checked: Settings.popupPinned; tip: Settings.popupPinned ? qsTr("Close when clicking elsewhere") : qsTr("Keep the mixer open"); onClicked: Settings.popupPinned = !Settings.popupPinned }
-                    PawButton { compact: true; iconName: "window"; tip: qsTr("Open the control center"); onClicked: Shell.openCenter("") }
-                    PawButton { compact: true; iconName: "close"; visible: Settings.popupPinned; tip: qsTr("Close"); onClicked: Shell.closePopup() }
-                }
-                PawCombo {
-                    Layout.fillWidth: true
-                    tip: Profiles.activeRule ? qsTr("Profile, chosen because: %1").arg(Profiles.activeRule) : qsTr("Profile")
-                    model: Profiles.list.map(p => ({text: p.value === Profiles.current && Profiles.modified ? p.text + " *" : p.text, value: p.value, icon: "profile"}))
-                    value: Profiles.current
-                    enabled: Processing.canProcess
-                    onActivated: v => Profiles.select(v)
-                }
+                PawIcon { name: "paw"; color: Style.accentText; Accessible.ignored: true }
+                PawLabel { text: "Pawdio"; bold: true; color: Style.accentText; Layout.fillWidth: true }
+                PawButton { compact: true; iconName: "undo"; visible: Store.canUndo; tip: qsTr("Undo: %1").arg(Store.undoText); onClicked: Store.undo() }
+                PawButton { compact: true; iconName: "bypass"; checked: Processing.bypass; tip: Processing.bypass ? qsTr("Processing is bypassed. Click to turn it back on") : qsTr("Bypass all processing to compare"); onClicked: Processing.bypass = !Processing.bypass }
+                PawButton { compact: true; iconName: Settings.popupPinned ? "unpin" : "pin"; checked: Settings.popupPinned; tip: Settings.popupPinned ? qsTr("Close when clicking elsewhere") : qsTr("Keep the mixer open"); onClicked: Settings.popupPinned = !Settings.popupPinned }
+                PawButton { compact: true; iconName: "window"; tip: qsTr("Open the control center"); onClicked: Shell.openCenter("") }
+                PawButton { compact: true; iconName: "close"; visible: Settings.popupPinned; tip: qsTr("Close"); onClicked: Shell.closePopup() }
             }
         }
-
         Banner { Layout.fillWidth: true; text: Audio.ready ? (Processing.error || Shell.notice) : Audio.serverText; iconName: Processing.error ? "warning" : "info" }
 
-        MasterStrip { id: master; device: win.out; metering: win.live; Layout.fillWidth: true }
+        RowLayout {
+            spacing: 8
+            Loader { active: !win.empty && Settings.showMascot; visible: active; sourceComponent: seat }
+            MasterStrip { id: master; device: win.out; metering: win.live; Layout.fillWidth: true }
+        }
 
+        PawCombo {
+            Layout.fillWidth: true
+            tip: Profiles.activeRule ? qsTr("Profile, chosen because: %1").arg(Profiles.activeRule) : qsTr("Profile")
+            model: Profiles.list.map(p => ({text: p.value === Profiles.current && Profiles.modified ? p.text + " *" : p.text, value: p.value, icon: "profile"}))
+            value: Profiles.current
+            enabled: Processing.canProcess
+            onActivated: v => Profiles.select(v)
+        }
         RowLayout {
             spacing: 4
             visible: Processing.canProcess
             PawCombo {
-                Layout.fillWidth: true; Layout.preferredWidth: 100
+                Layout.fillWidth: true; Layout.preferredWidth: 112
                 visible: win.out && win.out.channels.length > 2
                 tip: qsTr("What stereo sound does on surround speakers")
                 model: SurroundModes.list
@@ -106,12 +127,17 @@ Window {
             }
         }
 
+        RowLayout {
+            spacing: 8
+            PawLabel { text: qsTr("Applications"); bold: true }
+            PawSeparator { Layout.fillWidth: true }
+        }
         PawFrame {
             sunken: true
             padding: 6
             Layout.fillWidth: true
             Layout.fillHeight: true
-            implicitHeight: Math.max(84, Math.min(Math.max(200, win.maximumHeight - 420), list.contentHeight + 14))
+            implicitHeight: Math.max(win.empty && Settings.showMascot ? 92 : 52, Math.min(Math.max(200, win.maximumHeight - 420), list.contentHeight + 14))
             ListView {
                 id: list
                 anchors.fill: parent
@@ -130,15 +156,28 @@ Window {
                     metering: win.live && wanted
                 }
             }
-            PawLabel { anchors.centerIn: parent; visible: list.contentHeight < 4; text: qsTr("Nothing is playing"); dim: true }
+            Row {
+                anchors.centerIn: parent
+                visible: win.empty
+                spacing: 12
+                Loader { active: win.empty && Settings.showMascot; sourceComponent: seat }
+                Column {
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: 4
+                    PawLabel { text: qsTr("Nothing is playing"); bold: true }
+                    PawLabel { text: qsTr("Pip is napping."); visible: Settings.showMascot && win.mood === "sleepy"; dim: true; small: true }
+                }
+            }
         }
 
         RowLayout {
             spacing: 6
             PawButton { compact: true; iconName: Settings.micExpanded ? "down" : "up"; tip: qsTr("Microphone controls"); onClicked: Settings.micExpanded = !Settings.micExpanded }
-            PawLabel { text: qsTr("Microphone"); MouseArea { anchors.fill: parent; onClicked: Settings.micExpanded = !Settings.micExpanded } }
+            PawLabel { bold: true; text: qsTr("Microphone"); MouseArea { anchors.fill: parent; onClicked: Settings.micExpanded = !Settings.micExpanded } }
+            PawSeparator { Layout.fillWidth: true }
             PawLed { on: Audio.recording; color: Style.bad; tip: Audio.recording ? qsTr("An application is recording") : qsTr("Nothing is recording") }
-            PawLabel { text: Audio.recording ? qsTr("in use") : ""; small: true; Layout.fillWidth: true }
+            PawLabel { text: Audio.recording ? qsTr("in use") : !Audio.input ? qsTr("disconnected") : Audio.input.muted ? qsTr("muted") : qsTr("idle")
+                small: true; color: Audio.recording ? Style.bad : Style.textDim }
             PawButton { compact: true; visible: Audio.input !== null; iconName: checked ? "mic-mute" : "mic"; checked: Audio.input !== null && Audio.input.muted; tip: checked ? qsTr("Unmute microphone") : qsTr("Mute microphone"); onClicked: Audio.input.muted = !Audio.input.muted }
         }
         MasterStrip { visible: Settings.micExpanded; input: true; device: Audio.input; metering: win.live && Settings.micExpanded; Layout.fillWidth: true }

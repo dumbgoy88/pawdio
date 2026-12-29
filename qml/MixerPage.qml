@@ -14,6 +14,7 @@ ColumnLayout {
         MasterStrip { width: parent.width; device: Audio.output; metering: page.visible }
     }
     PawFrame {
+        secondary: true
         title: qsTr("Applications")
         Layout.fillWidth: true
         Layout.fillHeight: true

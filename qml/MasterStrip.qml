@@ -36,7 +36,8 @@ ColumnLayout {
         }
         PawSlider {
             Layout.fillWidth: true
-            implicitHeight: 26
+            implicitHeight: 28
+            handleSize: 18
             from: 0
             to: strip.device ? Math.min(strip.device.limit, Math.max(1, Settings.maxVolume / 100)) : 1
             stepSize: Settings.scrollStep / 100
@@ -47,7 +48,18 @@ ColumnLayout {
             onMoved: v => strip.device.volume = v
             Accessible.name: strip.input ? qsTr("Microphone volume") : qsTr("Master volume")
         }
-        PawLabel { text: strip.device ? Math.round(strip.device.volume * 100) + "%" : "–"; mono: true; horizontalAlignment: Text.AlignRight; Layout.preferredWidth: 42 }
+        PawFrame {
+            sunken: true
+            padding: 5
+            Layout.preferredWidth: 52
+            PawLabel {
+                width: parent.width
+                text: strip.device ? Math.round(strip.device.volume * 100) + "%" : "–"
+                mono: true
+                horizontalAlignment: Text.AlignRight
+                color: !strip.device || strip.device.muted ? Style.textDim : strip.device.volume > 1 ? Style.bad : Style.gold
+            }
+        }
     }
     PawMeter {
         Layout.fillWidth: true

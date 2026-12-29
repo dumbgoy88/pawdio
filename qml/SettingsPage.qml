@@ -41,6 +41,7 @@ Page {
         Toggle { key: "osd"; label: qsTr("Show Plasma's volume display when scrolling on the tray icon") }
     }
     Group {
+        secondary: true
         title: qsTr("Mixer")
         Toggle { key: "popupPinned"; label: qsTr("Keep the mixer open"); help: qsTr("Otherwise it closes when you click elsewhere") }
         Toggle { key: "showInactive"; label: qsTr("Show recently active applications") }
@@ -48,17 +49,20 @@ Page {
         Toggle { key: "micInTray"; label: qsTr("Microphone status in the tray tooltip") }
     }
     Group {
+        secondary: true
         title: qsTr("Pip")
         Toggle { key: "showMascot"; label: qsTr("Show Pip"); help: qsTr("He will be very quiet if you hide him") }
         Toggle { key: "animations"; label: qsTr("Animations"); help: qsTr("Blinks, ear twitches and tail wags") }
     }
     Group {
+        secondary: true
         title: qsTr("System")
         Row { label: qsTr("Start with Plasma"); help: qsTr("Needed for saved effects and automatic profiles to apply after login"); PawCheck { id: auto; checked: Shell.autostart(); Accessible.name: qsTr("Start with Plasma"); onToggled: { Shell.setAutostart(!Shell.autostart()); checked = Shell.autostart() } } }
         Toggle { key: "notifyDevices"; label: qsTr("Notify when devices come and go") }
         Row { label: qsTr("Keyboard shortcuts"); help: qsTr("Pawdio's actions start without keys, so Plasma's own media keys keep working. Push to talk is there too."); PawButton { text: qsTr("Open…"); onClicked: Shell.openShortcutSettings() } }
     }
     PawFrame {
+        secondary: true
         title: qsTr("Diagnostics")
         Layout.fillWidth: true
         ColumnLayout {

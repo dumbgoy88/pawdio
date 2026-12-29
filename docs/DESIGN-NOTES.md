@@ -20,6 +20,38 @@ If Coffee Cow Mono is absent, the host can set `Style.fixedFont` from
 `QFontDatabase::systemFont(QFontDatabase::FixedFont)` for the exact KDE
 preference. Standalone QML uses the system monospace alias.
 
+## Window hierarchy
+
+Use one plum title strip for the primary group. Secondary groups use a
+bold caption followed by an etched rule. Navigation and profiles each sit
+in one recessed well. The gold strip marks the selected row. In Profiles
+the green lamp stays beside the profile in use while you inspect another
+one. Double-click a row to apply it.
+
+The popup puts Pip beside the output controls. When the application list
+is empty, he moves to the quiet space beside the message. In the control
+center he sits above a short status plate. His seat switches to the
+64 px drawing below 520 px window height. The mixer has room for stream
+titles under application names. Both windows keep the percentages in a
+fixed-width column.
+
+Balance fills outward from the midpoint. EQ handles show the band's
+editable gain including preamp, and a thin stem connects each handle to
+the combined filter response at that frequency. The two can differ
+substantially for shelves and overlapping filters. On narrow pages the
+band controls split into two rows and the channel matrix turns into a
+row per speaker.
+
+## Listening room
+
+The floor repeats a translucent plank pattern over the current palette.
+The rug uses a 104 × 76 grid at 2×. The cabinets are drawn at 1×, with
+the live level in the center of each cone. The colored nameplate marks
+the speaker being adjusted. Static wave marks follow the test signal,
+including during a full sequence. Pip looks toward the actual cabinet
+position as the room changes width. With Pip hidden, headphones mark the
+listener position.
+
 ## Regeneration
 
 Run these commands at the repository root with Python 3, Pillow and
@@ -27,6 +59,7 @@ librsvg's `rsvg-convert` installed.
 
 ```sh
 python3 assets/mascot/draw.py
+python3 assets/mascot/room.py
 python3 assets/icons/draw.py
 ```
 
@@ -44,3 +77,21 @@ double-click for reset. The gallery is self-contained and uses simulated
 levels. [Kit](design/kit.png), [expressions](design/mascot.png) and
 [panel sizes](design/tray.png) were captured offscreen with Qt Quick's
 software renderer.
+
+Capture the application windows in the private audio sandbox after building.
+Putting the mixer and popup last lets the demo streams finish starting.
+
+```sh
+out=$(mktemp -d)
+SNAP_CONFIG="$PWD/tests/rich.json" tests/snap.sh "$out" \
+    devices settings surround effects profiles microphone popup mixer
+```
+
+Review the [eight windows](screenshots/) at 1×. Extra samples show
+[the idle popup](design/popup-idle.png), [Breeze Light with microphone
+controls open](design/popup-light.png) and [the center speaker under
+test at minimum size](design/surround-71.png).
+
+Check the control center at 720 × 480, stereo and multichannel outputs,
+and a light palette. The software renderer needs a small layer around
+each icon to keep paths inside scrolling areas.

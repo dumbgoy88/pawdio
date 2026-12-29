@@ -23,6 +23,11 @@ ColumnLayout {
     function xOf(f) { return Math.log10(f / 20) / 3 * plot.width }
     function fOf(x) { return 20 * Math.pow(1000, Math.max(0, Math.min(1, x / plot.width))) }
     function yOf(db) { return plot.height / 2 - db / range * plot.height / 2 }
+    function hasGain(b) { return ["peak", "lowshelf", "highshelf"].includes(b.type) }
+    function handleY(b) {
+        // Drag in band gain space. The curve includes the other filters too.
+        return Math.max(8, Math.min(plot.height - 8, yOf(hasGain(b) ? b.gain + (params.preamp || 0) : 0)))
+    }
     function setBand(i, change) {
         const l = bands.map(b => Object.assign({}, b))
         Object.assign(l[i], change)
@@ -66,7 +71,28 @@ ColumnLayout {
                 onHeightChanged: requestPaint()
                 onPaint: {
                     const c = getContext("2d"); c.reset()
-                    const draw = (side, color) => { const pts = ed.pathFor(side); c.strokeStyle = color; c.lineWidth = 2; c.beginPath(); pts.forEach((q, i) => i ? c.lineTo(q.x, q.y) : c.moveTo(q.x, q.y)); c.stroke() }
+                    const draw = (side, color) => {
+                        const pts = ed.pathFor(side)
+                        c.strokeStyle = color
+                        c.lineWidth = 2
+                        c.beginPath()
+                        pts.forEach((q, i) => i ? c.lineTo(q.x, q.y) : c.moveTo(q.x, q.y))
+                        c.stroke()
+                        // Join each handle to the same frequency on the displayed polyline.
+                        if (pts.length < 2 || !plot.width) return
+                        c.lineWidth = 1
+                        c.beginPath()
+                        for (const band of ed.bands) {
+                            if (band.on === false || (band.ch && band.ch !== "all" && band.ch !== side)) continue
+                            const x = ed.xOf(band.freq)
+                            const t = Math.max(0, Math.min(pts.length - 1, x * (pts.length - 1) / plot.width))
+                            const i = Math.min(Math.floor(t), pts.length - 2)
+                            const y = pts[i].y + (t - i) * (pts[i + 1].y - pts[i].y)
+                            c.moveTo(Math.round(x) + 0.5, ed.handleY(band))
+                            c.lineTo(Math.round(x) + 0.5, y)
+                        }
+                        c.stroke()
+                    }
                     if (ed.splitSides) { draw("right", Style.bad); draw("left", Style.gold) } else draw("all", Style.gold)
                 }
             }
@@ -79,13 +105,15 @@ ColumnLayout {
                     id: dot
                     required property int index
                     readonly property var b: ed.bands[index] || ({freq: 1000, gain: 0, on: true, type: "peak"})
-                    readonly property bool hasGain: ["peak", "lowshelf", "highshelf"].includes(b.type)
-                    width: 12; height: 12
-                    x: ed.xOf(b.freq) - 6; y: Math.max(-2, Math.min(plot.height - 10, ed.yOf(hasGain ? b.gain + (ed.params.preamp || 0) : 0) - 6))
+                    readonly property bool hasGain: ed.hasGain(b)
+                    width: ed.bands.length <= 16 ? 16 : 10
+                    height: width
+                    x: Math.round(Math.max(0, Math.min(plot.width - width, ed.xOf(b.freq) - width / 2)))
+                    y: Math.round(ed.handleY(b) - height / 2)
                     color: ed.sel === index ? Style.accent : Style.raised
-                    border.color: ed.sel === index ? Style.gold : Style.bevelLight
+                    border.color: ed.sel === index ? Style.gold : Style.dark ? Style.bevelLight : Style.bevelDark
                     opacity: b.on === false ? 0.45 : 1
-                    PawLabel { anchors.centerIn: parent; text: dot.index + 1; small: true; font.pixelSize: 9; visible: ed.bands.length <= 16 }
+                    PawLabel { anchors.centerIn: parent; text: dot.index + 1; small: true; color: ed.sel === dot.index ? Style.accentText : Style.text; visible: ed.bands.length <= 16 }
                     MouseArea {
                         anchors { fill: parent; margins: -4 }
                         cursorShape: Qt.SizeAllCursor
@@ -104,24 +132,32 @@ ColumnLayout {
             }
         }
     }
-    RowLayout {
-        spacing: 4
-        PawButton { compact: true; iconName: "minus"; tip: qsTr("Remove band %1").arg(ed.sel + 1); enabled: ed.band !== null; onClicked: { ed.changed("bands", ed.bands.filter((b, i) => i !== ed.sel)); ed.sel = Math.max(0, ed.sel - 1) } }
-        PawLabel { text: ed.band ? qsTr("Band %1").arg(ed.sel + 1) : qsTr("No band"); Layout.preferredWidth: 56 }
-        PawButton { compact: true; iconName: "plus"; tip: qsTr("Add a band. You can also double-click the graph."); enabled: ed.bands.length < 64; onClicked: { ed.changed("bands", ed.bands.concat([{type: "peak", freq: 1000, gain: 0, q: 1.4, on: true, ch: "all"}])); ed.sel = ed.bands.length - 1 } }
-        PawCheck { text: qsTr("On"); enabled: ed.band !== null; checked: ed.band !== null && ed.band.on !== false; onToggled: ed.setBand(ed.sel, {on: ed.band.on === false}) }
-        PawCombo {
-            Layout.preferredWidth: 104; enabled: ed.band !== null; tip: qsTr("Filter type")
-            model: [{text: qsTr("Peak"), value: "peak"}, {text: qsTr("Low shelf"), value: "lowshelf"}, {text: qsTr("High shelf"), value: "highshelf"}, {text: qsTr("Low-pass"), value: "lowpass"}, {text: qsTr("High-pass"), value: "highpass"}, {text: qsTr("Notch"), value: "notch"}, {text: qsTr("Band-pass"), value: "bandpass"}]
-            value: ed.band ? ed.band.type : ""; onActivated: v => ed.setBand(ed.sel, {type: v})
+    GridLayout {
+        columns: ed.width >= 668 ? 2 : 1
+        rowSpacing: 4; columnSpacing: 6
+        RowLayout {
+            spacing: 4
+            PawButton { compact: true; iconName: "minus"; tip: qsTr("Remove band %1").arg(ed.sel + 1); enabled: ed.band !== null; onClicked: { ed.changed("bands", ed.bands.filter((b, i) => i !== ed.sel)); ed.sel = Math.max(0, ed.sel - 1) } }
+            PawLabel { text: ed.band ? qsTr("Band %1").arg(ed.sel + 1) : qsTr("No band"); Layout.preferredWidth: 56 }
+            PawButton { compact: true; iconName: "plus"; tip: qsTr("Add a band. You can also double-click the graph."); enabled: ed.bands.length < 64; onClicked: { ed.changed("bands", ed.bands.concat([{type: "peak", freq: 1000, gain: 0, q: 1.4, on: true, ch: "all"}])); ed.sel = ed.bands.length - 1 } }
+            PawCheck { text: qsTr("On"); enabled: ed.band !== null; checked: ed.band !== null && ed.band.on !== false; onToggled: ed.setBand(ed.sel, {on: ed.band.on === false}) }
+            PawCombo {
+                Layout.preferredWidth: 116; enabled: ed.band !== null; tip: qsTr("Filter type")
+                model: [{text: qsTr("Peak"), value: "peak"}, {text: qsTr("Low shelf"), value: "lowshelf"}, {text: qsTr("High shelf"), value: "highshelf"}, {text: qsTr("Low-pass"), value: "lowpass"}, {text: qsTr("High-pass"), value: "highpass"}, {text: qsTr("Notch"), value: "notch"}, {text: qsTr("Band-pass"), value: "bandpass"}]
+                value: ed.band ? ed.band.type : ""; onActivated: v => ed.setBand(ed.sel, {type: v})
+            }
         }
-        PawNumber { enabled: ed.band !== null; from: 20; to: 20000; suffix: " Hz"; stepSize: Math.max(1, Math.round(value * 0.02)); value: ed.band ? ed.band.freq : 1000; tip: qsTr("Frequency"); onMoved: v => ed.setBand(ed.sel, {freq: v}) }
-        PawNumber { enabled: ed.band !== null; from: -30; to: 30; decimals: 1; stepSize: 0.5; suffix: " dB"; value: ed.band ? ed.band.gain : 0; tip: qsTr("Gain"); onMoved: v => ed.setBand(ed.sel, {gain: v}) }
-        PawNumber { enabled: ed.band !== null; from: 0.1; to: 30; decimals: 2; stepSize: 0.1; value: ed.band ? ed.band.q : 1; tip: qsTr("Q: higher is narrower"); onMoved: v => ed.setBand(ed.sel, {q: v}) }
-        PawCombo {
-            Layout.preferredWidth: 84; Layout.fillWidth: true; enabled: ed.band !== null; tip: qsTr("Which channels hear this band")
-            model: [{text: qsTr("Linked"), value: "all", icon: "link"}, {text: qsTr("Left"), value: "left"}, {text: qsTr("Right"), value: "right"}]
-            value: ed.band ? (ed.band.ch || "all") : "all"; onActivated: v => ed.setBand(ed.sel, {ch: v})
+        RowLayout {
+            spacing: 4
+            Layout.fillWidth: true
+            PawNumber { enabled: ed.band !== null; from: 20; to: 20000; suffix: " Hz"; stepSize: Math.max(1, Math.round(value * 0.02)); value: ed.band ? ed.band.freq : 1000; tip: qsTr("Frequency"); onMoved: v => ed.setBand(ed.sel, {freq: v}) }
+            PawNumber { enabled: ed.band !== null; from: -30; to: 30; decimals: 1; stepSize: 0.5; suffix: " dB"; value: ed.band ? ed.band.gain : 0; tip: qsTr("Gain"); onMoved: v => ed.setBand(ed.sel, {gain: v}) }
+            PawNumber { enabled: ed.band !== null; from: 0.1; to: 30; decimals: 2; stepSize: 0.1; value: ed.band ? ed.band.q : 1; tip: qsTr("Q: higher is narrower"); onMoved: v => ed.setBand(ed.sel, {q: v}) }
+            PawCombo {
+                Layout.preferredWidth: 100; Layout.fillWidth: true; enabled: ed.band !== null; tip: qsTr("Which channels hear this band")
+                model: [{text: qsTr("Linked"), value: "all", icon: "link"}, {text: qsTr("Left"), value: "left"}, {text: qsTr("Right"), value: "right"}]
+                value: ed.band ? (ed.band.ch || "all") : "all"; onActivated: v => ed.setBand(ed.sel, {ch: v})
+            }
         }
     }
     RowLayout {
@@ -150,7 +186,7 @@ ColumnLayout {
             model: Processing.upmix, Processing.eqPresets().map(p => ({text: p.name, value: p.name, icon: p.builtin ? "eq" : "star"}))
             onActivated: v => { const p = Processing.eqPresets().find(x => x.name === v); ed.sel = 0; ed.changed("bands", p.eq.bands); ed.changed("preamp", p.eq.preamp); nameField.text = p.builtin ? "" : v }
         }
-        PawField { id: nameField; placeholder: qsTr("Preset name"); implicitWidth: 120 }
+        PawField { id: nameField; placeholder: qsTr("Preset name"); implicitWidth: ed.width < 600 ? 100 : 120 }
         PawButton { compact: true; iconName: "save"; tip: qsTr("Save these bands as a preset"); enabled: nameField.text.trim() !== ""; onClicked: Processing.saveEqPreset(nameField.text, ed.params) }
         PawButton { compact: true; iconName: "trash"; tip: qsTr("Delete this saved preset"); enabled: Processing.eqPresets().some(p => !p.builtin && p.name === nameField.text); onClicked: { Processing.deleteEqPreset(nameField.text); nameField.text = "" } }
         PawButton { compact: true; iconName: "import"; text: qsTr("Import"); tip: qsTr("AutoEQ, Equalizer APO or EasyEffects preset"); onClicked: openFile.open() }

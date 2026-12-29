@@ -46,15 +46,38 @@ Window {
                             {text: qsTr("Profiles"), icon: "profile"}, {text: qsTr("Microphone"), icon: "mic"}, {text: qsTr("Settings"), icon: "settings"}]
                 }
                 Item { Layout.fillHeight: true }
-                Mascot {
-                    Layout.alignment: Qt.AlignHCenter
-                    size: 128
+                ColumnLayout {
                     visible: Settings.showMascot && win.pages[win.page] !== "surround"
-                    mood: win.pages[win.page] === "microphone" ? "headset" : Audio.output && Audio.output.muted ? "muted" : !Audio.playing ? "sleepy"
-                          : Processing.active && Processing.upmixMode !== "off" ? "excited" : "listening"
+                    Layout.fillWidth: true
+                    spacing: 6
+                    ListeningSeat {
+                        id: seat
+                        Layout.alignment: Qt.AlignHCenter
+                        size: win.height < 520 ? 64 : 128
+                        mood: win.pages[win.page] === "microphone" ? "headset" : Audio.output && Audio.output.muted ? "muted" : !Audio.playing ? "sleepy"
+                              : Processing.active && Processing.upmixMode !== "off" ? "excited" : "listening"
+                    }
+                    PawFrame {
+                        sunken: true; padding: 4
+                        Layout.fillWidth: true
+                        Row {
+                            anchors.centerIn: parent
+                            spacing: 5
+                            PawIcon { name: "paw"; size: 14; color: Style.gold; Accessible.ignored: true }
+                            PawLabel {
+                                small: true
+                                text: seat.mood === "sleepy" ? qsTr("Pip is napping")
+                                    : seat.mood === "headset" ? qsTr("Ready to talk")
+                                    : seat.mood === "muted" ? qsTr("Sound is muted")
+                                    : seat.mood === "excited" ? qsTr("Surround sound!")
+                                    : qsTr("Pip is listening")
+                            }
+                        }
+                    }
                 }
             }
             Loader {
+                visible: win.visible && win.visibility !== Window.Minimized
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 source: ["MixerPage.qml", "DevicesPage.qml", "SurroundPage.qml", "EffectsPage.qml", "ProfilesPage.qml", "MicPage.qml", "SettingsPage.qml"][win.page]

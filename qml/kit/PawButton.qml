@@ -5,6 +5,7 @@ T.Button {
     id: button
     property string iconName: ""
     property bool compact: false
+    property bool listRow: false
     property string tip: ""
     readonly property bool depressed: down || checked
     readonly property color ink: depressed ? Style.accentText : Style.text
@@ -20,17 +21,23 @@ T.Button {
     background: Bevel {
         inset: button.depressed
         focused: button.visualFocus
-        color: button.depressed ? Style.accent : button.hovered ? Style.hover : Style.raised
+        flat: button.listRow
+        color: button.depressed ? Style.accent : button.hovered ? Style.hover : button.listRow ? "transparent" : Style.raised
+        Rectangle {
+            visible: button.listRow && button.checked
+            width: 3; height: parent.height
+            color: Style.gold
+        }
     }
     contentItem: Item {
-        implicitWidth: caption.implicitWidth + (button.iconName ? (button.compact ? 12 : 16) + (button.text ? Style.gap : 0) : 0)
+        implicitWidth: caption.implicitWidth + (button.iconName ? (button.compact ? 12 : 16) + (button.text ? row.spacing : 0) : 0)
         implicitHeight: row.implicitHeight
         Row {
             id: row
-            anchors.centerIn: parent
-            anchors.horizontalCenterOffset: button.depressed ? 1 : 0
-            anchors.verticalCenterOffset: button.depressed ? 1 : 0
-            spacing: Style.gap
+            anchors.verticalCenter: parent.verticalCenter
+            x: button.listRow ? 0 : Math.round((parent.width - width) / 2) + (button.depressed ? 1 : 0)
+            anchors.verticalCenterOffset: button.depressed && !button.listRow ? 1 : 0
+            spacing: button.listRow ? 8 : Style.gap
             PawIcon {
                 anchors.verticalCenter: parent.verticalCenter
                 name: button.iconName
@@ -44,9 +51,10 @@ T.Button {
                 anchors.verticalCenter: parent.verticalCenter
                 text: button.text
                 visible: text !== ""
-                width: Math.min(implicitWidth, Math.max(0, button.availableWidth - (button.iconName ? (button.compact ? 16 : 20) : 0)))
+                width: Math.min(implicitWidth, Math.max(0, button.availableWidth - (button.iconName ? (button.compact ? 12 : 16) + row.spacing : 0)))
                 color: button.ink
                 small: button.compact
+                bold: button.listRow && button.checked
                 Accessible.ignored: true
             }
         }

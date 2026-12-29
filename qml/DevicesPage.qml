@@ -73,7 +73,7 @@ Page {
                                 RowLayout {
                                     visible: entry.dev.channels.length > 1
                                     PawLabel { text: qsTr("L"); small: true }
-                                    PawSlider { Layout.fillWidth: true; from: -1; to: 1; stepSize: 0.05; defaultValue: 0; markAt: 0; value: entry.dev.balance; onMoved: v => entry.dev.balance = v; Accessible.name: qsTr("Balance") }
+                                    PawSlider { Layout.fillWidth: true; centered: true; from: -1; to: 1; stepSize: 0.05; defaultValue: 0; markAt: 0; value: entry.dev.balance; onMoved: v => entry.dev.balance = v; Accessible.name: qsTr("Balance") }
                                     PawLabel { text: qsTr("R"); small: true }
                                 }
                                 PawLabel { text: qsTr("Volume limit") ; visible: !entry.dev.input }
@@ -104,9 +104,10 @@ Page {
         }
     }
     DeviceList { title: qsTr("Playback"); devices: Audio.outputs }
-    DeviceList { title: qsTr("Recording"); devices: Audio.inputs }
+    DeviceList { secondary: true; title: qsTr("Recording"); devices: Audio.inputs }
 
     PawFrame {
+        secondary: true
         title: qsTr("Play on several outputs at once")
         Layout.fillWidth: true
         ColumnLayout {
@@ -129,6 +130,7 @@ Page {
         }
     }
     PawFrame {
+        secondary: true
         title: qsTr("Advanced")
         Layout.fillWidth: true
         ColumnLayout {
