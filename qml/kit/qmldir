@@ -1,0 +1,3 @@
+module Pawdio.Kit
+singleton Style Style.qml
+Mascot Mascot.qml
