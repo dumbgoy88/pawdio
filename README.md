@@ -24,7 +24,8 @@ core on a Ryzen 9 7950X3D and adds 3 ms, all of it limiter look-ahead.
 ## Install on Arch Linux
 
 ```sh
-cd packaging/arch
+git clone https://github.com/dumbgoy88/pawdio.git
+cd pawdio/packaging/arch
 makepkg -si
 sudo pacman -S --needed lsp-plugins-lv2 calf rnnoise   # optional effects
 pawdio
