@@ -66,7 +66,7 @@ T.Button {
             height: parent.height
             width: Math.max(0, parent.width - x - 24)
             text: combo.text
-            dim: !combo.current
+            color: combo.current || combo.hovered ? Style.text : Style.textDim
             Accessible.ignored: true
         }
         Bevel {

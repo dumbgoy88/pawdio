@@ -13,7 +13,7 @@ QtObject {
     readonly property color raised: scheme.button
     readonly property color sunken: scheme.base
     readonly property color text: scheme.windowText
-    readonly property color textDim: readable(mix(text, window, 0.24), window, text)
+    readonly property color textDim: readable(mix(text, window, 0.18), raised, text)
     readonly property color accent: scheme.highlight
     readonly property color accentText: readable(scheme.highlightedText, accent, text)
     readonly property bool dark: luminance(window) < luminance(text)
@@ -33,8 +33,9 @@ QtObject {
                 ? "Coffee Cow Sans Small" : font.family,
         pixelSize: Math.max(11, font.pixelSize - 2)
     })
-    readonly property font fontMono: Qt.font({
-        family: families.includes("Coffee Cow Mono") ? "Coffee Cow Mono" : "monospace",
+    property font fixedFont: Qt.font({family: "monospace", pixelSize: Math.max(12, font.pixelSize)})
+    readonly property font fontMono: !families.includes("Coffee Cow Mono") ? fixedFont : Qt.font({
+        family: "Coffee Cow Mono",
         pixelSize: Math.max(12, font.pixelSize + 2)
     })
     readonly property font fontBold: Qt.font({family: font.family, pixelSize: font.pixelSize, bold: true})

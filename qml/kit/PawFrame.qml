@@ -9,8 +9,8 @@ Item {
     default property alias content: inner.data
     readonly property alias contentItem: inner
     readonly property int caption: title ? Style.row : 0
-    implicitWidth: Math.max(heading.implicitWidth, inner.childrenRect.width) + padding * 2
-    implicitHeight: inner.childrenRect.height + padding * 2 + caption
+    implicitWidth: Math.max(heading.implicitWidth, inner.implicitWidth) + padding * 2
+    implicitHeight: inner.implicitHeight + padding * 2 + caption
     Accessible.role: Accessible.Grouping
     Accessible.name: title
 
@@ -37,6 +37,8 @@ Item {
     }
     Item {
         id: inner
+        implicitWidth: children.reduce((size, item) => Math.max(size, item.implicitWidth), 0)
+        implicitHeight: children.reduce((size, item) => Math.max(size, item.implicitHeight), 0)
         x: frame.padding
         y: frame.padding + frame.caption
         width: Math.max(0, frame.width - 2 * x)
