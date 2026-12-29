@@ -8,9 +8,9 @@ Item {
     id: row
     required property var app
     property bool open: false
-    property bool detailed: false   // control center: always show output and meter
+    property bool detailed: false   // control center: show stream details
     property bool metering: false
-    implicitHeight: body.implicitHeight + 6
+    implicitHeight: body.implicitHeight + (detailed ? 14 : 8)
     opacity: app.present ? 1 : 0.6
 
     readonly property bool shown: metering && Settings.showMeters && app.active
@@ -29,11 +29,22 @@ Item {
                 smooth: false
                 MouseArea { anchors.fill: parent; onClicked: row.open = !row.open }
             }
-            PawLabel {
-                text: row.app.label
-                elide: Text.ElideRight
-                Layout.preferredWidth: row.detailed ? 150 : 92
+            ColumnLayout {
+                spacing: 0
+                Layout.preferredWidth: row.detailed ? 158 : 92
                 Layout.maximumWidth: Layout.preferredWidth
+                PawLabel {
+                    text: row.app.label
+                    bold: row.detailed
+                    Layout.fillWidth: true
+                }
+                PawLabel {
+                    text: !row.app.present ? qsTr("Not playing") : row.app.streams.length > 1
+                        ? qsTr("%1 streams").arg(row.app.streams.length) : row.app.streams[0]?.title || ""
+                    visible: row.detailed && text !== "" && text !== row.app.label
+                    small: true; dim: true
+                    Layout.fillWidth: true
+                }
                 HoverHandler { id: over }
                 PawTip { visible: over.hovered; text: row.app.streams.length > 1 ? qsTr("%1 (%2 streams)").arg(row.app.label).arg(row.app.streams.length)
                                                      : row.app.streams.length ? row.app.label + "\n" + row.app.streams[0].title : qsTr("%1 is not playing").arg(row.app.label) }
@@ -50,7 +61,7 @@ Item {
                 onMoved: v => row.app.volume = v
                 Accessible.name: qsTr("%1 volume").arg(row.app.label)
             }
-            PawLabel { text: Math.round(row.app.volume * 100) + "%"; small: true; horizontalAlignment: Text.AlignRight; Layout.preferredWidth: 34; dim: row.app.muted }
+            PawLabel { text: Math.round(row.app.volume * 100) + "%"; mono: true; horizontalAlignment: Text.AlignRight; Layout.preferredWidth: 38; dim: row.app.muted }
             PawButton {
                 compact: true; iconName: row.app.muted ? "speaker-mute" : "speaker"; checked: row.app.muted
                 tip: row.app.muted ? qsTr("Unmute %1").arg(row.app.label) : qsTr("Mute %1").arg(row.app.label)
