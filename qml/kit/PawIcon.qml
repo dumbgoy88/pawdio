@@ -11,6 +11,8 @@ Item {
     Accessible.role: Accessible.Graphic
     Accessible.name: name
     readonly property bool solid: ["play","stop","paw","star","more","up","down"].includes(name)
+    // The software Shape renderer can paint outside an ancestor's scroll clip.
+    layer.enabled: GraphicsInfo.api === GraphicsInfo.Software
     Shape {
         anchors.centerIn: parent
         width: 16; height: 16

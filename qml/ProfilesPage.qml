@@ -107,7 +107,7 @@ Page {
             width: parent.width
             spacing: 4
             PawCheck { text: qsTr("Follow these rules"); checked: Settings.autoRules; onToggled: Settings.autoRules = !Settings.autoRules }
-            PawLabel { text: qsTr("The first matching rule wins. A manual choice lasts until a new rule matches. When all rules stop matching, the previous profile returns."); small: true; dim: true; wrapMode: Text.WordWrap; Layout.fillWidth: true }
+            PawLabel { text: qsTr("First match wins. Your choice lasts until a new rule matches. When none match, the previous profile returns."); small: true; dim: true; wrapMode: Text.WordWrap; Layout.fillWidth: true }
             Repeater {
                 model: Profiles.rules
                 RowLayout {
@@ -125,27 +125,35 @@ Page {
                 }
             }
             PawSeparator { Layout.fillWidth: true }
-            RowLayout {
-                PawLabel { text: qsTr("When") }
-                PawCombo { id: when; value: "headphones"; Layout.preferredWidth: 198; onActivated: v => { value = v; what.value = undefined }
-                    model: [{text: qsTr("headphones are in use"), value: "headphones"}, {text: qsTr("sound plays on"), value: "output"}, {text: qsTr("this is connected:"), value: "connected"}, {text: qsTr("this is playing:"), value: "playing"}, {text: qsTr("this is open:"), value: "running"}] }
-                PawCombo {
-                    id: what
-                    visible: when.value !== "headphones"
+            GridLayout {
+                columns: what.visible && page.availableWidth < 680 ? 1 : 2
+                Layout.fillWidth: true
+                RowLayout {
                     Layout.fillWidth: true
-                    onActivated: v => value = v
-                    model: {
-                        if (when.value === "output") return Audio.outputs.map(d => ({text: d.label, value: d.name, icon: d.kind}))
-                        if (when.value === "connected") return Audio.outputs.concat(Audio.inputs).map(d => ({text: d.label, value: d.name, icon: d.kind}))
-                        const l = []
-                        for (let i = 0; i < Audio.apps.count; ++i) { const a = Audio.apps.data(Audio.apps.index(i, 0), Qt.UserRole); if (a && !a.event) l.push({text: a.label, value: a.key, icon: "app"}) }
-                        return l
+                    PawLabel { text: qsTr("When") }
+                    PawCombo { id: when; value: "headphones"; Layout.preferredWidth: 198; onActivated: v => { value = v; what.value = undefined }
+                        model: [{text: qsTr("headphones are in use"), value: "headphones"}, {text: qsTr("sound plays on"), value: "output"}, {text: qsTr("this is connected:"), value: "connected"}, {text: qsTr("this is playing:"), value: "playing"}, {text: qsTr("this is open:"), value: "running"}] }
+                    PawCombo {
+                        id: what
+                        visible: when.value !== "headphones"
+                        Layout.fillWidth: true
+                        onActivated: v => value = v
+                        model: {
+                            if (when.value === "output") return Audio.outputs.map(d => ({text: d.label, value: d.name, icon: d.kind}))
+                            if (when.value === "connected") return Audio.outputs.concat(Audio.inputs).map(d => ({text: d.label, value: d.name, icon: d.kind}))
+                            const l = []
+                            for (let i = 0; i < Audio.apps.count; ++i) { const a = Audio.apps.data(Audio.apps.index(i, 0), Qt.UserRole); if (a && !a.event) l.push({text: a.label, value: a.key, icon: "app"}) }
+                            return l
+                        }
                     }
+                    Item { Layout.fillWidth: when.value === "headphones" }
                 }
-                Item { Layout.fillWidth: when.value === "headphones" }
-                PawLabel { text: qsTr("use") }
-                PawCombo { id: which; model: Profiles.list; value: "headphones"; onActivated: v => value = v }
-                PawButton { iconName: "plus"; text: qsTr("Add"); enabled: when.value === "headphones" || what.value !== undefined; onClicked: Profiles.addRule(when.value, when.value === "headphones" ? "" : what.value, which.value) }
+                RowLayout {
+                    Layout.alignment: Qt.AlignRight
+                    PawLabel { text: qsTr("use") }
+                    PawCombo { id: which; model: Profiles.list; value: "headphones"; onActivated: v => value = v }
+                    PawButton { iconName: "plus"; text: qsTr("Add"); enabled: when.value === "headphones" || what.value !== undefined; onClicked: Profiles.addRule(when.value, when.value === "headphones" ? "" : what.value, which.value) }
+                }
             }
         }
     }

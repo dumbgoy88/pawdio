@@ -37,7 +37,7 @@ ColumnLayout {
                     PawButton { compact: true; iconName: "bypass"; checked: unit.model.on; tip: unit.model.on ? qsTr("Turn off") : qsTr("Turn on"); Accessible.name: qsTr("%1 on or off").arg(unit.model.name); onClicked: rack.chain.setEnabled(unit.index, !unit.model.on) }
                     PawLed { on: unit.model.on && unit.model.available && !Processing.bypass; color: Style.good }
                     PawLabel { text: unit.model.name; bold: true; MouseArea { anchors.fill: parent; onClicked: rack.openRow = unit.open ? -1 : unit.index } }
-                    PawLabel { text: unit.model.available ? unit.model.blurb : qsTr("Install “%1” to use this effect").arg(unit.model.needs); small: true; dim: true; elide: Text.ElideRight; Layout.fillWidth: true }
+                    PawLabel { text: unit.model.available ? unit.model.blurb : qsTr("Install “%1” to use this effect").arg(unit.model.needs); small: true; dim: true; wrapMode: Text.WordWrap; Layout.fillWidth: true }
                     PawButton { compact: true; iconName: "up"; enabled: unit.index > 0; tip: qsTr("Move earlier"); onClicked: { rack.chain.moveRow(unit.index, unit.index - 1); rack.openRow = -1 } }
                     PawButton { compact: true; iconName: "down"; enabled: unit.index < rack.chain.count - 1; tip: qsTr("Move later"); onClicked: { rack.chain.moveRow(unit.index, unit.index + 1); rack.openRow = -1 } }
                     PawButton { compact: true; iconName: "reset"; tip: qsTr("Reset to defaults"); onClicked: rack.chain.resetRow(unit.index) }

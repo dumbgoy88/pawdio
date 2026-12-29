@@ -16,7 +16,7 @@ Window {
     color: Style.window
     title: "Pawdio"
     readonly property var out: Audio.output
-    readonly property bool live: visible
+    readonly property bool live: visible && visibility !== Window.Minimized
 
     Binding { target: Style; property: "showMascot"; value: Settings.showMascot }
     Binding { target: Style; property: "reducedMotion"; value: !Settings.animations }
@@ -26,11 +26,19 @@ Window {
     PawFrame { anchors.fill: parent; padding: 0 }
 
     // A calm mood: do not change faces with every drum hit.
-    property string mood: "idle"
+    function currentMood() {
+        return Mood.pick({clip: master.meter.clip, notice: Shell.notice, device: win.out, mic: Settings.micExpanded,
+            muted: win.out && win.out.muted, playing: Audio.playing, surround: Processing.active && Processing.upmixMode !== "off",
+            level: Style.reducedMotion ? 0 : master.meter.level})
+    }
+    readonly property string mood: !live || !Settings.showMascot ? "idle"
+        : Style.reducedMotion ? currentMood() : sample.mood
     Timer {
-        interval: 900; repeat: true; running: win.live; triggeredOnStart: true
-        onTriggered: win.mood = Mood.pick({clip: master.meter.clip, notice: Shell.notice, device: win.out, mic: Settings.micExpanded,
-            muted: win.out && win.out.muted, playing: Audio.playing, surround: Processing.active && Processing.upmixMode !== "off", level: master.meter.level})
+        id: sample
+        property string mood: "idle"
+        interval: 900; repeat: true; triggeredOnStart: true
+        running: win.live && Settings.showMascot && !Style.reducedMotion
+        onTriggered: mood = win.currentMood()
     }
 
     readonly property bool empty: list.contentHeight < 4

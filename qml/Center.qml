@@ -77,6 +77,7 @@ Window {
                 }
             }
             Loader {
+                visible: win.visible && win.visibility !== Window.Minimized
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 source: ["MixerPage.qml", "DevicesPage.qml", "SurroundPage.qml", "EffectsPage.qml", "ProfilesPage.qml", "MicPage.qml", "SettingsPage.qml"][win.page]
