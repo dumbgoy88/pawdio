@@ -1,12 +1,12 @@
 # Maintainer: Pawdio contributors
 pkgname=pawdio
-pkgver=0.1.0
+pkgver=0.1.1
 pkgrel=1
 pkgdesc="Audio control center for the Plasma system tray: mixer, surround upmix, equalizer, effects"
 arch=(x86_64 aarch64)
 license=(GPL-3.0-or-later)
 depends=(qt6-base qt6-declarative qt6-svg pulseaudio-qt libpulse pipewire pipewire-audio pipewire-pulse wireplumber
-         kstatusnotifieritem kglobalaccel layer-shell-qt libsndfile gcc-libs glibc)
+         kstatusnotifieritem kglobalaccel layer-shell-qt wayland libsndfile gcc-libs glibc)
 makedepends=(cmake ninja rnnoise)
 optdepends=('lsp-plugins-lv2: compressor, limiter, gate, auto gain, loudness'
             'calf: reverb, de-esser, bass enhancer'

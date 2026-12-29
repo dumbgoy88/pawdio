@@ -185,6 +185,21 @@ private Q_SLOTS:
             QVERIFY(at.pos.x() + size.width() <= s.width() && at.pos.y() + size.height() <= s.height());
         }
     }
+    void iconPosition()
+    {
+        // A real desk: 1440p at 100%, and a 4K TV at 200% to its right with the panel.
+        const QList<ScreenInfo> desk{{QRect(0, 0, 2560, 1440), 1}, {QRect(2560, 0, 1920, 1080), 2}};
+        const IconSpot tv = locateIcon(desk, {5396, 2110}); // as sent by Plasma 6.8
+        QCOMPARE(tv.screen, 1);
+        QCOMPARE(tv.pos, QPoint(3978, 1055));
+        QCOMPARE(locateIcon(desk, {3978, 1055}).pos, QPoint(3978, 1055)); // logical, from other trays
+        QCOMPARE(locateIcon(desk, {2300, 1420}).screen, 0);
+        QCOMPARE(locateIcon(desk, {9000, 9000}).screen, -1);
+        // The scaled screen on the left: its physical range overlaps its neighbour.
+        const QList<ScreenInfo> swapped{{QRect(0, 0, 1920, 1080), 2}, {QRect(1920, 0, 2560, 1440), 1}};
+        QCOMPARE(locateIcon(swapped, {3000, 2110}).screen, 0);
+        QCOMPARE(locateIcon(swapped, {3000, 1425}).screen, 1);
+    }
     void storeUndoAndRepair()
     {
         QTemporaryDir dir;

@@ -15,7 +15,10 @@ def until(f, what, t=8):
     raise SystemExit(f"FAIL {what}\n" + open(log.name).read()[-800:] + open(os.environ["PAWDIO_SANDBOX"] + "/kwin.log").read()[-800:])
 until(lambda: status().get("output"), "application")
 sni, sni_path = until(lambda: os.path.exists(os.environ["PAWDIO_SANDBOX"] + "/sni") and open(os.environ["PAWDIO_SANDBOX"] + "/sni").read().split(), "tray item")
-def activate(x, y): sh("gdbus", "call", "--session", "-d", sni, "-o", sni_path, "-m", "org.kde.StatusNotifierItem.Activate", str(int(x)), str(int(y)))
+def activate(x, y):
+    # Plasma sends physical pixels counted from the screen's logical corner.
+    ox = W if x > W else 0; x, y = ox + (x - ox) * scale, y * scale
+    sh("gdbus", "call", "--session", "-d", sni, "-o", sni_path, "-m", "org.kde.StatusNotifierItem.Activate", str(int(x)), str(int(y)))
 def kwin(script):
     """Ask KWin itself: runs a script that sends its answer over D-Bus."""
     path = os.environ["PAWDIO_SANDBOX"] + "/q.js"
@@ -32,7 +35,7 @@ screen = kwin('const g = workspace.screens[0].geometry; callDBus("org.pawdio.Pro
 W, H = float(screen[0]), float(screen[1]); bad = float(screen[2]) != scale
 print(f"{'FAIL' if bad else 'PASS'} screen: {W:.0f}x{H:.0f} logical, scale {screen[2]}")
 spots = {"bottom": (W * .8, H - 10), "top": (W * .8, 10), "left": (10, H * .5), "right": (W - 10, H * .5), "corner": (W - 12, H - 8)}
-if outs > 1: spots["second screen"] = (W * 1.7, H - 10)
+if outs > 1: spots = {"second screen": (W * 1.7, H - 10), **spots}  # first: a fresh window must open there too
 for name, (x, y) in spots.items():
     activate(x, y); until(lambda: status().get("popup"), f"popup at {name}"); time.sleep(.3); g = geometry()
     if not g: print("FAIL", name, "KWin does not list the window"); bad += 1; continue

@@ -3,7 +3,7 @@
 Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) first. Run `tests/run.sh` before and after changes.
 **Never test against the live audio session**: `tests/sandbox.sh <command>` gives a private one.
 
-## State: 0.1.0, all planned phases done (2026-12-29)
+## State: 0.1.1, all planned phases done (2026-12-29)
 
 | Phase | Result |
 |---|---|
@@ -29,6 +29,9 @@ exit, recovery, volume and rule persistence, manual choices versus rules, damage
 1.25, 1.5 and 2x scale. Mouse and keyboard use were tested offscreen.
 
 **On the real hardware, read only:** devices, names, formats, volumes and meters. Nothing was changed.
+
+**In the live Plasma session (100% monitor plus 200% TV):** the mixer opens on the TV above the tray,
+from a click and from a shortcut or script.
 
 **Not verified:**
 - Processing, speaker test and profiles on the real Denon, USB or onboard outputs.
@@ -66,4 +69,6 @@ Added latency: equalizer 0.00 ms, protection limiter 3.00 ms.
 - libpulse cannot cancel a stream that is still being created; see `PulseStream::closeStream`.
 - Virtual sinks report volume 0 for channels 3+ until set once; see `DeviceEntry::setVolume`.
 - WirePlumber may restore a new stream's volume after Pawdio does; see `AppEntry::attach`.
+- Plasma sends tray clicks in physical pixels from the screen's logical corner; see `locateIcon`.
+- A layer surface needs `LayerShellQt::Window::setScreen`; `QWindow::setScreen` is ignored on first show.
 - moc does not understand raw string literals in tests.

@@ -1,6 +1,7 @@
 #include "shell.h"
 #include "audio/meters.h"
 #include "core/placement.h"
+#include "outputscale.h"
 #include <KGlobalAccel>
 #include <KStatusNotifierItem>
 #include <LayerShellQt/Window>
@@ -123,13 +124,25 @@ void Shell::togglePopup(const QPoint &icon)
             Q_EMIT popupVisibleChanged();
         });
     }
-    if (!icon.isNull())
-        m_iconPos = icon;
-    QScreen *screen = m_iconPos.isNull() ? QGuiApplication::primaryScreen() : QGuiApplication::screenAt(m_iconPos);
-    if (!screen)
-        screen = QGuiApplication::primaryScreen();
+    const QList<QScreen *> screens = QGuiApplication::screens();
+    QList<ScreenInfo> infos;
+    const auto pixels = icon.isNull() ? QHash<QString, QSize>() : waylandOutputPixels();
+    for (QScreen *s : screens) {
+        const QSize px = pixels.value(s->name());
+        infos << ScreenInfo{s->geometry(), px.isEmpty() ? s->devicePixelRatio() : double(px.width()) / s->geometry().width()};
+    }
+    IconSpot spot = icon.isNull() ? IconSpot() : locateIcon(infos, icon);
+    if (spot.screen >= 0)
+        m_iconPos = spot.pos;
+    if (spot.screen < 0) { // a shortcut or a script: use the last click, or ask Plasma
+        for (const QPoint &p : {m_iconPos, m_iconPos.isNull() ? askPlasmaForTray() : QPoint()})
+            for (int i = 0; i < screens.size() && spot.screen < 0 && !p.isNull(); ++i)
+                if (screens[i]->geometry().contains(p))
+                    spot = {i, p};
+    }
+    QScreen *screen = spot.screen >= 0 ? screens[spot.screen] : QGuiApplication::primaryScreen();
     const QRect g = screen->geometry(), a = screen->availableGeometry();
-    const QPoint p = m_iconPos.isNull() ? g.bottomRight() : m_iconPos;
+    const QPoint p = spot.screen >= 0 ? spot.pos : g.bottomRight();
     const bool wayland = QGuiApplication::platformName() == u"wayland";
     m_popup->setScreen(screen);
     m_popup->setMaximumHeight(g.height() - 80);
@@ -143,6 +156,7 @@ void Shell::togglePopup(const QPoint &icon)
         anchors |= horizontal ? W::AnchorLeft : W::AnchorTop;
         l->setAnchors(anchors);
         l->setMargins(horizontal ? QMargins(at.pos.x(), 6, 0, 6) : QMargins(6, at.pos.y(), 6, 0));
+        l->setScreen(screen); // QWindow::setScreen alone is ignored before the first show
         l->setLayer(W::LayerTop);
         l->setExclusiveZone(0); // sit next to panels, whatever their size, and reserve nothing
         l->setKeyboardInteractivity(W::KeyboardInteractivityOnDemand);
@@ -154,6 +168,22 @@ void Shell::togglePopup(const QPoint &icon)
     if (!m_store->setting("popupPinned").toBool())
         m_popup->requestActivate();
 }
+// Where the panel with the system tray is, in logical coordinates. Null outside Plasma.
+QPoint Shell::askPlasmaForTray() const
+{
+    auto m = QDBusMessage::createMethodCall("org.kde.plasmashell", "/PlasmaShell", "org.kde.PlasmaShell", "evaluateScript");
+    m.setAutoStartService(false);
+    m.setArguments({QStringLiteral(
+        "panels().forEach(function(p) { var t = p.widgets('org.kde.plasma.systemtray'); if (!t.length) return;"
+        "var g = screenGeometry(p.screen), r = t[0].geometry, h = p.location == 'top' || p.location == 'bottom';"
+        "var room = h ? g.width : g.height, start = p.alignment == 'left' ? 0 : p.alignment == 'right' ? room - p.length : (room - p.length) / 2;"
+        "var along = start + (h ? r.x + r.width / 2 : r.y + r.height / 2);"
+        "print([h ? g.x + along : p.location == 'left' ? g.x + 1 : g.x + g.width - 2, h ? (p.location == 'top' ? g.y + 1 : g.y + g.height - 2) : g.y + along].map(Math.round).join(' ') + ';'); });")});
+    const QDBusMessage r = QDBusConnection::sessionBus().call(m, QDBus::Block, 400);
+    const QStringList xy = r.arguments().value(0).toString().section(u';', 0, 0).split(u' ');
+    return r.type() == QDBusMessage::ReplyMessage && xy.size() == 2 ? QPoint(xy[0].toInt(), xy[1].toInt()) : QPoint();
+}
+
 void Shell::closePopup()
 {
     if (m_popup)

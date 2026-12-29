@@ -49,6 +49,7 @@ Q_SIGNALS:
     void pageRequested(const QString &page);
 private:
     void updateTray();
+    QPoint askPlasmaForTray() const;
     void fillMenu();
     void setupShortcuts();
     void setNotice(const QString &text);

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(pawdio VERSION 0.1.0 LANGUAGES C CXX)
+project(pawdio VERSION 0.1.1 LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_AUTOMOC ON)
@@ -12,10 +12,11 @@ find_package(Qt6 6.6 REQUIRED COMPONENTS Core DBus Gui Widgets Qml Quick Svg)
 find_package(KF6StatusNotifierItem REQUIRED)
 find_package(KF6GlobalAccel REQUIRED)
 find_package(KF6PulseAudioQt REQUIRED)
-find_package(LayerShellQt REQUIRED)
+find_package(LayerShellQt 6.6 REQUIRED)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(PIPEWIRE REQUIRED IMPORTED_TARGET libpipewire-0.3)
 pkg_check_modules(PULSE REQUIRED IMPORTED_TARGET libpulse)
+pkg_check_modules(WAYLAND REQUIRED IMPORTED_TARGET wayland-client)
 pkg_check_modules(SNDFILE REQUIRED IMPORTED_TARGET sndfile)
 pkg_check_modules(RNNOISE IMPORTED_TARGET rnnoise)
 option(BUILD_TESTING "Build tests" ON)
@@ -33,11 +34,11 @@ install(TARGETS pawdio-engine)
 file(GLOB_RECURSE PAWDIO_RESOURCES RELATIVE ${CMAKE_SOURCE_DIR} CONFIGURE_DEPENDS qml/*.qml qml/*.js qml/qmldir qml/kit/qmldir assets/mascot/*.png assets/tray/*.png assets/icons/*.png)
 list(FILTER PAWDIO_RESOURCES EXCLUDE REGEX gallery.qml)
 add_library(pawdio_app STATIC
-  src/app/store.cpp src/app/processing.cpp src/app/profiles.cpp src/app/shell.cpp
+  src/app/store.cpp src/app/processing.cpp src/app/profiles.cpp src/app/shell.cpp src/app/outputscale.cpp
   src/app/store.h src/app/processing.h src/app/profiles.h src/app/shell.h
   src/audio/backend.cpp src/audio/meters.cpp src/audio/backend.h src/audio/meters.h)
 target_link_libraries(pawdio_app PUBLIC pawdio_core Qt6::DBus Qt6::Widgets Qt6::Qml Qt6::Quick Qt6::Svg KF6::StatusNotifierItem
-  KF6::GlobalAccel KF6::PulseAudioQt LayerShellQt::Interface PkgConfig::PULSE PkgConfig::SNDFILE)
+  KF6::GlobalAccel KF6::PulseAudioQt LayerShellQt::Interface PkgConfig::PULSE PkgConfig::SNDFILE PkgConfig::WAYLAND)
 target_compile_options(pawdio_app PRIVATE -Wall -Wextra)
 add_executable(pawdio src/app/main.cpp)
 target_link_libraries(pawdio PRIVATE pawdio_app)
