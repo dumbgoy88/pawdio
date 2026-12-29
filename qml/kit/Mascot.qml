@@ -46,6 +46,9 @@ Item {
     }
     Item {
         id: stage
+        layer.enabled: pup.pose === "tilt" || pup.targeting
+        layer.textureSize: Qt.size(64, 64)
+        layer.smooth: false
         anchors.centerIn: parent
         width: Math.min(pup.width, pup.height)
         height: width

@@ -170,7 +170,7 @@ def face(pose, blink=False):
     elif pose in ('muted','sleepy'):
         oval('e',30,37,33,39)
     else:
-        if pose in ('excited','bliss','idle','headset','blink'):
+        if pose in ('excited','bliss','idle','headset'):
             oval('e',28,36,35,42 if pose=='excited' else 41)
             oval('n',30,38,34,41 if pose=='excited' else 40)
             line('f',31,38,33,38)
@@ -190,6 +190,10 @@ def face(pose, blink=False):
             line('c',x,y,x+3,y,x,y+3,x+3,y+3)
     if pose == 'tilt':
         line('b',39,21,41,19,43,19)
+        line('b',39,22,41,20,43,20)
+        line('g',1,40,2,39,5,39,6,40,6,42,4,43,4,44)
+        line('g',2,40,5,40,5,42,3,43,3,44)
+        box('y',3,46,4,47)
     if pose == 'bliss':
         poly('n',4,46,0,42,0,40,2,39,4,41,6,39,8,40,8,42)
         box('w',1,41,2,41)
