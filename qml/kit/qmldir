@@ -20,4 +20,4 @@ PawTabs PawTabs.qml
 internal Bevel Bevel.qml
 internal RangeInput RangeInput.qml
 internal WriteValue WriteValue.qml
-internal ScrollRail ScrollRail.qml
+ScrollRail ScrollRail.qml

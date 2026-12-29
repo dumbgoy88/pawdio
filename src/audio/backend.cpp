@@ -332,8 +332,8 @@ AppEntry::AppEntry(AudioBackend *b, const AppIdentity &id, bool input) : VolumeE
     m_lastVolume = r["volume"].toDouble(1);
     m_lastMuted = r["muted"].toBool();
     if (m_id.event && eventVolume()) {
-        connect(eventVolume(), &VolumeObject::volumeChanged, this, &AppEntry::volumeChanged);
-        connect(eventVolume(), &VolumeObject::mutedChanged, this, &AppEntry::mutedChanged);
+        connect(eventVolume(), &StreamRestore::volumeChanged, this, &AppEntry::volumeChanged);
+        connect(eventVolume(), &StreamRestore::mutedChanged, this, &AppEntry::mutedChanged);
     }
 }
 QString AppEntry::label() const
@@ -375,7 +375,7 @@ void AppEntry::setVolume(double v)
 {
     v = std::clamp(v, 0.0, std::max(1.0, m_backend->maxVolume()));
     if (m_id.event && eventVolume()) {
-        eventVolume()->setChannelVolumes(QList<qint64>(std::max<qsizetype>(1, eventVolume()->channels().size()), AudioBackend::toPulse(v)));
+        eventVolume()->setVolume(AudioBackend::toPulse(v));
         return;
     }
     // Keep the relative levels of grouped streams.

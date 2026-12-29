@@ -11,7 +11,6 @@
 #include <QElapsedTimer>
 #include <QPointer>
 #include <QTimer>
-#include <QtQml/qqmlregistration.h>
 
 class AudioBackend;
 class Store;
