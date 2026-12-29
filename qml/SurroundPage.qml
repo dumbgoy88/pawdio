@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import Pawdio
 import "kit"
+import "."
 
 Page {
     id: page

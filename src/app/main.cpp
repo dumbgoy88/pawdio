@@ -2,6 +2,7 @@
 #include "shell.h"
 #include <QApplication>
 #include <QCommandLineParser>
+#include <QCursor>
 #include <QDBusConnection>
 #include <QDBusInterface>
 #include <QDir>
@@ -40,6 +41,7 @@ static int snapshot(Shell &shell, const QString &dir, const QStringList &pages)
     QDir().mkpath(dir);
     const auto wait = [](int ms) { QEventLoop l; QTimer::singleShot(ms, &l, &QEventLoop::quit); l.exec(); };
     int failures = 0;
+    QCursor::setPos(5000, 5000);
     for (const QString &p : pages) {
         const bool popup = p == u"popup";
         if (!popup) shell.openCenter(p);
@@ -107,7 +109,7 @@ int main(int argc, char **argv)
     if (cli.isSet(snap)) {
         int rc = 0;
         QTimer::singleShot(1200, &app, [&] {
-            rc = snapshot(shell, cli.value(snap), cli.positionalArguments().isEmpty() ? QStringList{"popup", "mixer", "devices", "surround", "effects", "profiles", "microphone", "settings"} : cli.positionalArguments());
+            rc = snapshot(shell, cli.value(snap), cli.positionalArguments().isEmpty() ? QStringList{"mixer", "popup", "devices", "surround", "effects", "profiles", "microphone", "settings"} : cli.positionalArguments());
             app.quit();
         });
         app.exec();

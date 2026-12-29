@@ -36,7 +36,9 @@ start() {
 case $1 in start) start ;; stop) stop ;; restart) stop; start ;; esac
 S
 chmod +x "$root/server"
-cleanup() { "$root/server" stop || true; rm -rf -- "$root"; }
+cleanup() {
+    gdbus call --session --timeout 2 -d org.pawdio.Engine -o /Engine -m org.pawdio.Engine.Quit >/dev/null 2>&1 || true
+    "$root/server" stop || true; rm -rf -- "$root"; }
 trap cleanup EXIT
 "$root/server" start
 "$@"

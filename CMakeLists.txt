@@ -30,7 +30,7 @@ target_link_libraries(pawdio-engine PRIVATE pawdio_core Qt6::DBus PkgConfig::PIP
 target_compile_definitions(pawdio-engine PRIVATE PAWDIO_VERSION="${PROJECT_VERSION}")
 install(TARGETS pawdio-engine)
 
-file(GLOB_RECURSE PAWDIO_RESOURCES RELATIVE ${CMAKE_SOURCE_DIR} CONFIGURE_DEPENDS qml/*.qml qml/*.js qml/kit/qmldir assets/mascot/*.png assets/tray/*.png assets/icons/*.png)
+file(GLOB_RECURSE PAWDIO_RESOURCES RELATIVE ${CMAKE_SOURCE_DIR} CONFIGURE_DEPENDS qml/*.qml qml/*.js qml/qmldir qml/kit/qmldir assets/mascot/*.png assets/tray/*.png assets/icons/*.png)
 list(FILTER PAWDIO_RESOURCES EXCLUDE REGEX gallery.qml)
 add_library(pawdio_app STATIC
   src/app/store.cpp src/app/processing.cpp src/app/profiles.cpp src/app/shell.cpp
@@ -58,6 +58,14 @@ endif()
 
 if(BUILD_TESTING)
   enable_testing()
+  find_package(Qt6 REQUIRED COMPONENTS Test)
+  add_executable(pawdio-unit tests/unit.cpp)
+  target_link_libraries(pawdio-unit PRIVATE pawdio_app Qt6::Test)
+  add_test(NAME unit COMMAND pawdio-unit)
+  foreach(group master app_volume grouping profiles_and rules automatic output_rule limit server damaged recover diagnostics)
+    add_test(NAME app_${group} COMMAND ${CMAKE_SOURCE_DIR}/tests/sandbox.sh python3 tests/test_app.py ${group} WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+    set_tests_properties(app_${group} PROPERTIES TIMEOUT 120)
+  endforeach()
   add_executable(pawdio-dsp-probe tests/dsp_probe.cpp)
   target_link_libraries(pawdio-dsp-probe PRIVATE pawdio_core)
   # Each group gets its own private audio server, so they can run in parallel (ctest -j).

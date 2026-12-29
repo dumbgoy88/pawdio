@@ -249,7 +249,15 @@ void Processing::ensureEngine()
     const QString local = QCoreApplication::applicationDirPath() + "/pawdio-engine";
     const bool unit = !qEnvironmentVariableIsSet("PAWDIO_SANDBOX") && QCoreApplication::applicationDirPath() == u"/usr/bin";
     if (!unit || QProcess::execute("systemctl", {"--user", "start", "pawdio-engine.service"}) != 0)
-        QProcess::startDetached(QFileInfo::exists(local) ? local : "pawdio-engine", {});
+    {
+        QProcess p;
+        p.setProgram(QFileInfo::exists(local) ? local : "pawdio-engine");
+        // It outlives us, so it must not hold on to our terminal or a pipe we were started with.
+        p.setStandardInputFile(QProcess::nullDevice());
+        p.setStandardOutputFile(QProcess::nullDevice());
+        p.setStandardErrorFile(QProcess::nullDevice());
+        p.startDetached();
+    }
 }
 void Processing::push()
 {

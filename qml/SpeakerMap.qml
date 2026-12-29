@@ -11,14 +11,14 @@ Item {
     signal picked(string channel)
     implicitHeight: 300
     implicitWidth: 380
-    readonly property var angles: ({FL: -34, FR: 34, FC: 0, SL: -94, SR: 94, RL: -142, RR: 142, LFE: 17, MONO: 0})
+    readonly property var angles: ({FL: -34, FR: 34, FC: 0, SL: -94, SR: 94, RL: -142, RR: 142, LFE: 64, MONO: 0})
     readonly property var speakers: device ? device.channels : []
     LevelMeter { id: meter; source: room.device; perChannel: true; running: room.visible && Settings.showMeters }
 
     function spot(ch) {
         const a = angles[ch] * Math.PI / 180, rx = width / 2 - 46, ry = height / 2 - 34
-        // The subwoofer stands on the floor between center and right.
-        return Qt.point(width / 2 + Math.sin(a) * rx * (ch === "LFE" ? 1.35 : 1), height / 2 - Math.cos(a) * ry)
+        // The subwoofer stands on the floor beside the right front speaker.
+        return Qt.point(width / 2 + Math.sin(a) * rx * (ch === "LFE" ? 1.02 : 1), height / 2 - Math.cos(a) * ry)
     }
     PawFrame { anchors.fill: parent; sunken: true }
     // Floor tiles give the room a sense of place without drawing attention.

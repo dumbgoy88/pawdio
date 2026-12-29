@@ -1,0 +1,8 @@
+{"settings":{"micExpanded":false},
+ "processing":{"outputs":{"test_surround51":{"profile":"movies","upmix":{"mode":"cinema","front":-3,"center":-3,"centerExtract":0.7,"rear":-4,"separation":0.9,"rearDelay":20,"rearCutoff":7000,"lfe":-8,"crossover":100,"rearInvert":false},
+  "speakers":{"RL":{"gain":-2},"FC":{"gain":1.5}},
+  "chain":[{"type":"eq","enabled":true,"params":{"preamp":-4.5,"bands":[{"type":"lowshelf","freq":90,"gain":4.5,"q":0.7,"on":true,"ch":"all"},{"type":"peak","freq":250,"gain":-2.5,"q":1.2,"on":true,"ch":"all"},{"type":"peak","freq":1200,"gain":1.5,"q":1,"on":true,"ch":"all"},{"type":"peak","freq":3400,"gain":-3,"q":2.4,"on":true,"ch":"all"},{"type":"highshelf","freq":9000,"gain":3,"q":0.7,"on":true,"ch":"all"}]}},
+   {"type":"compressor","enabled":true,"params":{"threshold":-20,"ratio":2,"makeup":2}},{"type":"reverb","enabled":false,"params":{}},{"type":"limiter","enabled":true,"params":{}}]}},
+  "inputs":{"test_mic":{"chain":[{"type":"highpass","enabled":true,"params":{"freq":80}},{"type":"denoise","enabled":true,"params":{}},{"type":"compressor","enabled":true,"params":{}}]}}},
+ "rules":[{"id":"a","when":"headphones","value":"","profile":"headphones","enabled":true},{"id":"b","when":"running","value":"wine:hades.exe","profile":"movies","enabled":true}],
+ "apps":{"firefox":{"volume":0.65,"pinned":true,"seenAs":"Firefox","icon":"firefox"},"discord":{"volume":0.8},"wine:hades.exe":{"volume":0.45}}}

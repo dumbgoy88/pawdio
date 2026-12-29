@@ -21,9 +21,9 @@ inline Placement placePopup(const QRect &screen, const QPoint &icon, const QSize
     const auto fit = [&](int center, int length, int room) { return std::clamp(center - length / 2, gap, std::max(gap, room - length - gap)); };
     switch (out.edge) {
     case Qt::TopEdge: out.pos = {fit(p.x(), size.width(), screen.width()), reserved.top() + gap}; break;
-    case Qt::BottomEdge: out.pos = {fit(p.x(), size.width(), screen.width()), screen.height() - reserved.bottom() - size.height() - gap}; break;
+    case Qt::BottomEdge: out.pos = {fit(p.x(), size.width(), screen.width()), std::max(0, screen.height() - reserved.bottom() - size.height() - gap)}; break;
     case Qt::LeftEdge: out.pos = {reserved.left() + gap, fit(p.y(), size.height(), screen.height())}; break;
-    case Qt::RightEdge: out.pos = {screen.width() - reserved.right() - size.width() - gap, fit(p.y(), size.height(), screen.height())}; break;
+    case Qt::RightEdge: out.pos = {std::max(0, screen.width() - reserved.right() - size.width() - gap), fit(p.y(), size.height(), screen.height())}; break;
     }
     return out;
 }

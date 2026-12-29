@@ -4,6 +4,7 @@ import QtQuick.Templates as T
 import QtQuick.Window
 import Pawdio
 import "kit"
+import "."
 import "Mood.js" as Mood
 
 Window {
