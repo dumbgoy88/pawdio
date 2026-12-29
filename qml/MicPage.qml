@@ -18,6 +18,7 @@ Page {
         }
     }
     PawFrame {
+        secondary: true
         title: qsTr("Recording now")
         Layout.fillWidth: true
         ColumnLayout {
@@ -39,6 +40,7 @@ Page {
         }
     }
     PawFrame {
+        secondary: true
         title: qsTr("Microphone effects")
         Layout.fillWidth: true
         enabled: Audio.input !== null

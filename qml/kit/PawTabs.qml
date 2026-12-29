@@ -8,7 +8,13 @@ FocusScope {
     property bool vertical: false
     signal activated(int index)
     implicitWidth: vertical ? 124 : strip.implicitWidth
-    implicitHeight: strip.implicitHeight
+    implicitHeight: strip.implicitHeight + (vertical ? 8 : 0)
+    Bevel {
+        anchors.fill: parent
+        visible: tabs.vertical
+        inset: true
+        color: Style.mix(Style.window, Style.sunken, 0.5)
+    }
     Accessible.role: Accessible.PageTabList
     Accessible.name: qsTr("Tabs")
     WriteValue { id: write; target: tabs; property: "currentIndex" }
@@ -34,14 +40,18 @@ FocusScope {
     Grid {
         id: strip
         columns: tabs.vertical ? 1 : Math.max(1, buttons.count)
-        spacing: 2
+        x: tabs.vertical ? 4 : 0
+        y: x
+        spacing: tabs.vertical ? 0 : 2
         Repeater {
             id: buttons
             model: tabs.model
             delegate: PawButton {
                 required property var modelData
                 required property int index
-                width: tabs.vertical ? tabs.width : implicitWidth
+                width: tabs.vertical ? tabs.width - 8 : implicitWidth
+                height: tabs.vertical ? Math.max(32, implicitHeight) : implicitHeight
+                listRow: tabs.vertical
                 text: modelData.text
                 iconName: modelData.icon || ""
                 enabled: modelData.enabled !== false

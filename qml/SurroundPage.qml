@@ -52,6 +52,7 @@ Page {
         PawFrame {
             id: one
             readonly property var cfg: Processing.speakers[page.chosen] || ({})
+            secondary: true
             title: Audio.channelName(page.chosen) || qsTr("Speaker")
             enabled: Processing.canProcess && page.chosen !== ""
             Layout.preferredWidth: 220
@@ -80,6 +81,7 @@ Page {
         }
     }
     PawFrame {
+        secondary: true
         title: qsTr("%1: fine tuning").arg(SurroundModes.name(Processing.upmixMode))
         visible: page.multi && Processing.upmixMode !== "off" && Processing.upmixMode !== "matrix"
         enabled: Processing.canProcess
@@ -109,6 +111,7 @@ Page {
         }
     }
     PawFrame {
+        secondary: true
         title: qsTr("Channel matrix")
         visible: page.multi && Processing.upmixMode !== "off"
         enabled: Processing.canProcess
@@ -139,6 +142,7 @@ Page {
         }
     }
     PawFrame {
+        secondary: true
         title: qsTr("Bass management")
         visible: page.dev !== null && page.dev.channels.includes("LFE")
         enabled: Processing.canProcess
@@ -173,6 +177,7 @@ Page {
         }
     }
     PawFrame {
+        secondary: true
         title: qsTr("Protection")
         enabled: Processing.canProcess
         Layout.fillWidth: true

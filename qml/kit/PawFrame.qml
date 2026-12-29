@@ -5,6 +5,7 @@ Item {
     property string title: ""
     property bool sunken: false
     property bool flat: false
+    property bool secondary: false
     property int padding: Style.pad
     default property alias content: inner.data
     readonly property alias contentItem: inner
@@ -24,15 +25,22 @@ Item {
         x: 3; y: 3
         width: parent.width - 6; height: frame.caption - 2
         visible: frame.caption > 0
-        color: Style.accent
+        color: frame.secondary ? "transparent" : Style.accent
+        PawSeparator {
+            visible: frame.secondary && width > 8
+            x: heading.x + heading.implicitWidth + Style.pad
+            width: Math.max(0, parent.width - x - Style.pad + 3)
+            anchors.verticalCenter: parent.verticalCenter
+            Accessible.ignored: true
+        }
         PawLabel {
             id: heading
             anchors.fill: parent
-            anchors.leftMargin: Style.pad
+            anchors.leftMargin: frame.secondary ? Style.pad - 3 : Style.pad
             anchors.rightMargin: Style.pad
             text: frame.title
             bold: true
-            color: Style.accentText
+            color: frame.secondary ? Style.text : Style.accentText
         }
     }
     Item {

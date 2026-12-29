@@ -15,22 +15,45 @@ Page {
         spacing: 8
         PawFrame {
             title: qsTr("Profiles")
-            Layout.preferredWidth: 250; Layout.maximumWidth: 250
+            Layout.preferredWidth: Math.min(222, page.availableWidth * 0.32)
+            Layout.maximumWidth: Layout.preferredWidth
             Layout.alignment: Qt.AlignTop
             ColumnLayout {
                 width: parent.width
-                spacing: 2
-                Repeater {
-                    model: Profiles.list
-                    RowLayout {
-                        id: line
-                        required property var modelData
-                        spacing: 4
-                        PawLed { on: line.modelData.value === Profiles.current; color: Style.good; tip: on ? qsTr("In use") : "" }
-                        PawButton { Layout.fillWidth: true; compact: true; text: line.modelData.text; checked: page.sel === line.modelData.value; onClicked: page.sel = line.modelData.value; onDoubleClicked: Profiles.select(line.modelData.value) }
+                spacing: 6
+                PawFrame {
+                    sunken: true
+                    padding: 4
+                    Layout.fillWidth: true
+                    Accessible.role: Accessible.List
+                    Accessible.name: qsTr("Profiles")
+                    Column {
+                        width: parent.width
+                        Repeater {
+                            model: Profiles.list
+                            PawButton {
+                                id: line
+                                required property var modelData
+                                width: parent.width
+                                listRow: true
+                                leftPadding: 28
+                                text: modelData.text
+                                checked: page.sel === modelData.value
+                                Accessible.role: Accessible.ListItem
+                                Accessible.selected: checked
+                                onClicked: page.sel = modelData.value
+                                onDoubleClicked: Profiles.select(modelData.value)
+                                PawLed {
+                                    x: 9
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    on: line.modelData.value === Profiles.current
+                                    color: Style.good
+                                    tip: on ? qsTr("In use") : ""
+                                }
+                            }
+                        }
                     }
                 }
-                PawSeparator { Layout.fillWidth: true }
                 RowLayout {
                     PawField { id: newName; placeholder: qsTr("New profile"); Layout.fillWidth: true; onAccepted: add.clicked() }
                     PawButton { id: add; compact: true; iconName: "plus"; tip: qsTr("Create from the current settings"); onClicked: { page.sel = Profiles.create(newName.text); newName.text = "" } }
@@ -39,6 +62,7 @@ Page {
             }
         }
         PawFrame {
+            secondary: true
             title: page.info.name || ""
             Layout.fillWidth: true
             Layout.alignment: Qt.AlignTop
@@ -48,7 +72,9 @@ Page {
                 PawLabel { text: page.info.about || ""; visible: text !== ""; wrapMode: Text.WordWrap; Layout.fillWidth: true }
                 PawLabel { Layout.fillWidth: true; wrapMode: Text.WordWrap; small: true; dim: true
                     text: qsTr("Effects: %1\nSurround: %2").arg((page.info.effects || []).join(", ") || qsTr("none")).arg(SurroundModes.name(page.info.upmix)) }
-                RowLayout {
+                Flow {
+                    Layout.fillWidth: true
+                    spacing: 4
                     PawButton { text: page.sel === Profiles.current && Profiles.modified ? qsTr("Go back to saved") : qsTr("Use this profile"); iconName: "check"; enabled: page.sel !== Profiles.current || Profiles.modified; onClicked: Profiles.select(page.sel) }
                     PawButton { text: qsTr("Save current sound here"); iconName: "save"; enabled: Profiles.modified || page.sel !== Profiles.current; onClicked: Profiles.update(page.sel) }
                 }
@@ -74,13 +100,14 @@ Page {
         }
     }
     PawFrame {
+        secondary: true
         title: qsTr("Switch automatically")
         Layout.fillWidth: true
         ColumnLayout {
             width: parent.width
             spacing: 4
             PawCheck { text: qsTr("Follow these rules"); checked: Settings.autoRules; onToggled: Settings.autoRules = !Settings.autoRules }
-            PawLabel { text: qsTr("The first rule that fits wins. A profile you pick yourself stays until a rule's situation newly begins. When no rule fits any more, the earlier profile returns."); small: true; dim: true; wrapMode: Text.WordWrap; Layout.fillWidth: true }
+            PawLabel { text: qsTr("The first matching rule wins. A manual choice lasts until a new rule matches. When all rules stop matching, the previous profile returns."); small: true; dim: true; wrapMode: Text.WordWrap; Layout.fillWidth: true }
             Repeater {
                 model: Profiles.rules
                 RowLayout {
@@ -100,7 +127,7 @@ Page {
             PawSeparator { Layout.fillWidth: true }
             RowLayout {
                 PawLabel { text: qsTr("When") }
-                PawCombo { id: when; value: "headphones"; Layout.preferredWidth: 170; onActivated: v => { value = v; what.value = undefined }
+                PawCombo { id: when; value: "headphones"; Layout.preferredWidth: 198; onActivated: v => { value = v; what.value = undefined }
                     model: [{text: qsTr("headphones are in use"), value: "headphones"}, {text: qsTr("sound plays on"), value: "output"}, {text: qsTr("this is connected:"), value: "connected"}, {text: qsTr("this is playing:"), value: "playing"}, {text: qsTr("this is open:"), value: "running"}] }
                 PawCombo {
                     id: what
