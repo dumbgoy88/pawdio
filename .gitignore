@@ -1,0 +1,8 @@
+build*/
+__pycache__/
+*.pyc
+compile_commands.json
+.cache/
+packaging/arch/pkg/
+packaging/arch/src/
+*.pkg.tar.zst
