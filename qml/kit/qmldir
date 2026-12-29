@@ -1,3 +1,23 @@
 module Pawdio.Kit
 singleton Style Style.qml
 Mascot Mascot.qml
+PawIcon PawIcon.qml
+PawLabel PawLabel.qml
+PawFrame PawFrame.qml
+PawButton PawButton.qml
+PawCheck PawCheck.qml
+PawLed PawLed.qml
+PawSeparator PawSeparator.qml
+PawTip PawTip.qml
+PawSlider PawSlider.qml
+PawKnob PawKnob.qml
+PawMeter PawMeter.qml
+PawField PawField.qml
+PawNumber PawNumber.qml
+PawCombo PawCombo.qml
+PawScroll PawScroll.qml
+PawTabs PawTabs.qml
+internal Bevel Bevel.qml
+internal RangeInput RangeInput.qml
+internal WriteValue WriteValue.qml
+internal ScrollRail ScrollRail.qml
