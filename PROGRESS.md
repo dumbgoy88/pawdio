@@ -33,8 +33,11 @@ exit, recovery, volume and rule persistence, manual choices versus rules, damage
 **In the live Plasma session (100% monitor plus 200% TV):** the mixer opens on the TV above the tray,
 from a click and from a shortcut or script.
 
+**By ear on the Denon AVR (5.1 over HDMI), by the user:** the speaker test plays on the right speaker
+for every channel, without processing.
+
 **Not verified:**
-- Processing, speaker test and profiles on the real Denon, USB or onboard outputs.
+- Surround modes, effects and profiles on the real Denon; anything on the USB or onboard outputs.
 - Bluetooth and headphone-jack detection.
 - Tray scroll, middle click, menu, Plasma's volume display and global shortcuts in a live Plasma panel.
 - Push to talk, "Hear myself", X11, and use with a screen reader (names are checked, Orca was not run).
