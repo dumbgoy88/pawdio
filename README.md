@@ -15,6 +15,7 @@ fits a Motif-style desktop, and is looked after by a puppy called Pip.
   loudness, reverb and more, in any order. Imports AutoEQ, Equalizer APO and EasyEffects presets.
 - **Profiles**, switched by hand or by rules: headphones in use, a device connected, a game running.
 - **Microphone** noise suppression, gate, compressor and EQ, and a light when something is recording.
+- **Visualizer.** With MilkDrop, projectM or similar in your application menu, the mixer has a button for it.
 - **Safe.** The hardware always stays the default output. If Pawdio crashes, sound simply plays
   unprocessed. It never edits PipeWire's configuration, and `pawdioctl recover` undoes everything.
 

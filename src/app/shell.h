@@ -1,6 +1,7 @@
 // Desktop integration: tray icon, windows, shortcuts, on-screen display, D-Bus control.
 #pragma once
 #include "profiles.h"
+#include "visualizer.h"
 #include <QElapsedTimer>
 #include <QPointer>
 #include <QQmlEngine>
@@ -57,6 +58,7 @@ private:
     AudioBackend *m_audio;
     Processing *m_proc;
     Profiles *m_profiles;
+    Visualizer m_visualizer;
     QQmlEngine m_engine;
     KStatusNotifierItem *m_tray = nullptr;
     QMenu *m_menu = nullptr;

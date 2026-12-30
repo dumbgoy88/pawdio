@@ -24,6 +24,12 @@ application rules, microphone effects and speaker adjustments.
 3. When no rule fits any more, the profile from before returns, unless you chose one meanwhile.
 4. A profile chosen by a rule may lower the volume but never raises it.
 
+## Visualizer button
+
+Pawdio looks through the application menu for MilkDrop, projectM or another music visualizer, in that
+order, and starts it the way the menu would. Wine programs work if they have a menu entry. Choose
+another one, or no button, in Settings › Mixer. Without a visualizer there is no button.
+
 ## Shortcuts
 
 Actions are registered without keys, because Plasma owns the media keys. Assign them in

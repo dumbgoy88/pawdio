@@ -10,7 +10,7 @@ QVariantMap SettingsMap::defaults()
 {
     return {{"scrollStep", 5}, {"maxVolume", 100}, {"showMascot", true}, {"animations", true}, {"showInactive", true}, {"showMeters", true},
             {"rememberVolumes", true}, {"osd", true}, {"notifyDevices", false}, {"micInTray", true}, {"popupPinned", false}, {"micExpanded", false},
-            {"autostart", false}, {"popupHeight", 460}, {"autoRules", true}, {"lastPage", 0}, {"firstRun", true}};
+            {"autostart", false}, {"popupHeight", 460}, {"autoRules", true}, {"visualizer", ""}, {"lastPage", 0}, {"firstRun", true}};
 }
 
 SettingsMap::SettingsMap(QObject *parent) : QQmlPropertyMap(this, parent)

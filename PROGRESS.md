@@ -3,7 +3,7 @@
 Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) first. Run `tests/run.sh` before and after changes.
 **Never test against the live audio session**: `tests/sandbox.sh <command>` gives a private one.
 
-## State: 0.1.1, all planned phases done (2026-12-29)
+## State: 0.1.2, all planned phases done (2026-12-30)
 
 | Phase | Result |
 |---|---|
@@ -74,4 +74,6 @@ Added latency: equalizer 0.00 ms, protection limiter 3.00 ms.
 - WirePlumber may restore a new stream's volume after Pawdio does; see `AppEntry::attach`.
 - Plasma sends tray clicks in physical pixels from the screen's logical corner; see `locateIcon`.
 - A layer surface needs `LayerShellQt::Window::setScreen`; `QWindow::setScreen` is ignored on first show.
+- QML `visibleChildren` is empty while the parent is hidden, so never bind a parent's visibility to it.
+  0.1.1 shipped with a blank Settings page because of this.
 - moc does not understand raw string literals in tests.

@@ -131,6 +131,7 @@ Window {
             spacing: 8
             PawLabel { text: qsTr("Applications"); bold: true }
             PawSeparator { Layout.fillWidth: true }
+            PawButton { compact: true; visible: Visualizer.available; iconName: "swirl"; text: Visualizer.label; tip: qsTr("Start %1").arg(Visualizer.name); onClicked: Visualizer.launch() }
         }
         PawFrame {
             sunken: true

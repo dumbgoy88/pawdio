@@ -7,7 +7,10 @@
 #include <QProcess>
 #include <QQuickImageProvider>
 #include <QQuickItem>
+#include <QSignalSpy>
+#include <QStandardPaths>
 #include <QTest>
+#include <QDir>
 
 struct Icons : QQuickImageProvider {
     Icons() : QQuickImageProvider(Pixmap) {}
@@ -134,6 +137,21 @@ private Q_SLOTS:
         }
         QVERIFY2(anonymous.isEmpty(), qPrintable(anonymous.join('\n')));
     }
+    void settingsCanBeSearched()
+    {
+        store->settings()->insert("lastPage", 6);
+        auto *w = open("Center.qml");
+        for (const char *name : {"Remember each application's volume", "Keep the mixer open", "Visualizer button", "Show Pip", "Start with Plasma"})
+            QVERIFY2(find(w, name), name);
+        auto *field = find(w, "Find a setting");
+        QVERIFY(field);
+        QTest::mouseClick(w, Qt::LeftButton, {}, center(field));
+        for (char c : QByteArray("tail")) QTest::keyClick(w, c);
+        QTRY_VERIFY(!find(w, "Show Pip") && !find(w, "Keep the mixer open"));
+        QVERIFY(find(w, "Animations"));
+        for (int i = 0; i < 4; ++i) QTest::keyClick(w, Qt::Key_Backspace);
+        QTRY_VERIFY(find(w, "Show Pip") && find(w, "Keep the mixer open"));
+    }
     void surroundPageChangesSettings()
     {
         store->settings()->insert("lastPage", 2);
@@ -146,6 +164,48 @@ private Q_SLOTS:
         QTest::keyClick(w, Qt::Key_Z, Qt::ControlModifier);
         QTRY_COMPARE(proc->upmixMode(), QStringLiteral("off"));
         window.reset();
+    }
+    void visualizerButton()
+    {
+        auto *w = open("Popup.qml");
+        QVERIFY(!find(w, "MilkDrop")); // nothing installed: no button
+        // A menu entry that notes each start and the folder it ran in.
+        const QString data = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation), out = data + "/started";
+        QVERIFY(data.startsWith(qEnvironmentVariable("PAWDIO_SANDBOX") + '/'));
+        QVERIFY(QDir().mkpath(data + "/applications") && QDir().mkpath(data + "/my presets"));
+        const auto entry = [&](const QString &id, const QString &name, const QString &exec, const QString &extra = {}) {
+            QFile f(data + "/applications/" + id + ".desktop");
+            QVERIFY(f.open(QIODevice::WriteOnly));
+            f.write(("[Desktop Entry]\nType=Application\nName=" + name + "\nExec=" + exec + "\nPath=" + data + "/my presets\n" + extra).toUtf8());
+        };
+        entry("aaa", "projectM", "true");
+        entry("hidden", "MilkDrop helper", "true", "NoDisplay=true\n");
+        entry("a-milkdrop", "Puppy (MilkDrop 3)", "sh -c \"pwd >> '" + out + "'\"");
+        entry("broken", "Worn-out MilkDrop", "/nowhere/milkdrop.exe");
+        window.reset(); delete shell; // a fresh start finds them
+        shell = new Shell(store, audio, proc, profiles);
+        shell->engine()->addImageProvider("icon", new Icons);
+        connect(shell->engine(), &QQmlEngine::warnings, this, [this](const QList<QQmlError> &l) { for (const auto &e : l) warnings << e.toString(); });
+        w = open("Popup.qml");
+        auto *b = find(w, "MilkDrop");
+        QVERIFY(b); // preferred over projectM
+        QTest::mouseClick(w, Qt::LeftButton, {}, center(b));
+        QTest::mouseClick(w, Qt::LeftButton, {}, center(b)); // impatience starts it once
+        const auto started = [&] { QFile f(out); return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()) : QString(); };
+        QTRY_COMPARE(started(), data + "/my presets\n");
+        QTest::qWait(400);
+        QCOMPARE(started(), data + "/my presets\n");
+        const auto pick = [&](const QString &id) { store->settings()->insert("visualizer", id); Q_EMIT store->settings()->valueChanged("visualizer", id); };
+        pick("aaa.desktop"); // chosen in the settings
+        QTRY_VERIFY(find(w, "projectM"));
+        pick("none");
+        QTRY_VERIFY(!find(w, "projectM") && !find(w, "MilkDrop"));
+        pick("broken.desktop"); // its program is gone: say so instead of doing nothing
+        QTRY_VERIFY(find(w, "MilkDrop"));
+        QTest::qWait(4000); // past the guard against double starts
+        QTest::mouseClick(w, Qt::LeftButton, {}, center(find(w, "MilkDrop")));
+        QTRY_VERIFY2(shell->notice().startsWith("Worn-out MilkDrop could not be started."), qPrintable(shell->notice()));
+        pick("");
     }
     void hiddenWindowsDoNothing()
     {

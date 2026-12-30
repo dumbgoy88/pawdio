@@ -38,7 +38,7 @@ void registerQmlTypes()
 }
 
 Shell::Shell(Store *store, AudioBackend *audio, Processing *proc, Profiles *profiles, QObject *parent)
-    : QObject(parent), m_store(store), m_audio(audio), m_proc(proc), m_profiles(profiles)
+    : QObject(parent), m_store(store), m_audio(audio), m_proc(proc), m_profiles(profiles), m_visualizer(store)
 {
     auto *c = m_engine.rootContext();
     c->setContextProperty("Audio", audio);
@@ -47,6 +47,9 @@ Shell::Shell(Store *store, AudioBackend *audio, Processing *proc, Profiles *prof
     c->setContextProperty("Settings", store->settings());
     c->setContextProperty("Store", store);
     c->setContextProperty("Shell", this);
+    c->setContextProperty("Visualizer", &m_visualizer);
+    connect(&m_visualizer, &Visualizer::failed, this, &Shell::setNotice);
+    connect(&m_visualizer, &Visualizer::started, this, [this] { if (!m_store->setting("popupPinned").toBool()) closePopup(); });
 
     m_hidden.start();
     // Close when focus goes to another program, but not when it goes to our own drop-down.

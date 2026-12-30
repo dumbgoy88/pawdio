@@ -16,7 +16,8 @@ Page {
         property string label
         property string help: ""
         default property alias control: slot.data
-        visible: page.find === "" || (label + " " + help).toLowerCase().includes(page.find)
+        readonly property bool wanted: page.find === "" || (label + " " + help).toLowerCase().includes(page.find)
+        visible: wanted
         spacing: 10
         ColumnLayout {
             spacing: 0
@@ -30,7 +31,8 @@ Page {
     component Group: PawFrame {
         default property alias rows: col.data
         Layout.fillWidth: true
-        visible: col.visibleChildren.length > 0
+        // Not visibleChildren: those are hidden along with the group, which then never returns.
+        visible: Array.from(col.children).some(r => r.wanted)
         ColumnLayout { id: col; width: parent.width; spacing: 6 }
     }
     Group {
@@ -46,6 +48,8 @@ Page {
         Toggle { key: "popupPinned"; label: qsTr("Keep the mixer open"); help: qsTr("Otherwise it closes when you click elsewhere") }
         Toggle { key: "showInactive"; label: qsTr("Show recently active applications") }
         Toggle { key: "showMeters"; label: qsTr("Show level meters"); help: qsTr("Meters only run while they are on screen") }
+        Row { label: qsTr("Visualizer button"); help: Visualizer.choices.length > 2 ? qsTr("Starts MilkDrop, projectM or a similar program from the mixer") : qsTr("Install MilkDrop or projectM with a menu entry, and the mixer gets a button for it")
+            PawCombo { width: 190; enabled: Visualizer.choices.length > 2; tip: qsTr("Visualizer button"); model: Visualizer.choices; value: Settings.visualizer; onActivated: v => Settings.visualizer = v } }
         Toggle { key: "micInTray"; label: qsTr("Microphone status in the tray tooltip") }
     }
     Group {
